@@ -1,1 +1,51 @@
+# ===== Chung =====
+.DS_Store
+*.pem
+*.log
 /plane
+
+# Env (giữ lại file mẫu)
+.env
+.env.*
+!.env.example
+
+# ===== Tài liệu nội bộ =====
+/docs/README.md
+/docs/PLAN.md
+/docs/tasks/
+
+# ===== nhbook-api (Go) =====
+/nhbook-api/configs/config.yaml
+/nhbook-api/api
+/nhbook-api/main
+/nhbook-api/bin/
+/nhbook-api/tmp/
+/nhbook-api/logs/
+
+# ===== nhbook-fe (Next.js) =====
+# dependencies
+/nhbook-fe/node_modules
+/nhbook-fe/.pnp
+.pnp.*
+/nhbook-fe/.yarn/*
+!/nhbook-fe/.yarn/patches
+!/nhbook-fe/.yarn/plugins
+!/nhbook-fe/.yarn/releases
+!/nhbook-fe/.yarn/versions
+
+# testing & build
+/nhbook-fe/coverage
+/nhbook-fe/.next/
+/nhbook-fe/out/
+/nhbook-fe/build
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# vercel & typescript
+.vercel
+*.tsbuildinfo
+next-env.d.ts
