@@ -1,4 +1,4 @@
-.PHONY: build run clean lint tidy air migrate-up migrate-down migrate-status migrate-create help
+.PHONY: build run clean lint tidy air migrations-collect migrate-up migrate-down migrate-status migrate-create sqlc-gen seed seed-build swagger-gen help
 
 # VARIABLES APP
 OUTPUT_DIR := ./bin
@@ -16,7 +16,8 @@ AIR := air
 
 # VARIABLES GOOSE
 GOOSE := goose
-include .env
+MIGRATIONS_DIR := $(OUTPUT_DIR)/migrations
+-include .env
 export
 
 # TARGETS
@@ -28,6 +29,7 @@ help:
 	@echo "  lint       - Run code linting"
 	@echo "  tidy       - Tidy up Go modules"
 	@echo "  air        - Run the application with Air for live reloading"
+	@echo "  swagger-gen - Generate Swagger docs into ./docs"
 
 build:
 	@echo "Building the application..."
@@ -46,26 +48,17 @@ air:
 	$(AIR) -c .air.toml
 
 # Migration commands
-migrate-up: bin/dburl
-	@echo "Applying database migrations..."
-	@goose -dir ./internal/modules/auth/migrations up
-	@goose -dir ./internal/modules/book/migrations up
-	@goose -dir ./internal/modules/cart/migrations up
-	@goose -dir ./internal/modules/order/migrations up
-	@goose -dir ./internal/modules/payment/migrations up
+# Gom migration của mọi module vào một thư mục để goose chạy theo thứ tự timestamp chung.
+# Module mới chỉ cần có internal/modules/<module>/migrations/*.sql, không phải sửa Makefile.
+migrations-collect:
+	@rm -rf $(MIGRATIONS_DIR) && mkdir -p $(MIGRATIONS_DIR)
+	@cp ./internal/modules/*/migrations/*.sql $(MIGRATIONS_DIR)/
 
-migrate-down:
-	@echo "Reverting database migrations..."
-	@goose -dir ./internal/modules/auth/migrations down
-	@goose -dir ./internal/modules/book/migrations down
-	@goose -dir ./internal/modules/cart/migrations down
-	@goose -dir ./internal/modules/order/migrations down
-	@goose -dir ./internal/modules/payment/migrations down
+# migrate-down lùi đúng 1 migration mới nhất mỗi lần chạy
+migrate-up migrate-down migrate-status: migrations-collect
+	@echo "Running goose $(@:migrate-%=%)..."
+	@$(GOOSE) -dir $(MIGRATIONS_DIR) $(@:migrate-%=%)
 
-migrate-status:
-	@echo "Checking migration status..."
-	goose -dir ./internal/modules/auth/migrations status
-	goose -dir ./internal/modules/book/migrations status
 migrate-create:
 	@echo "Creating a new migration..."
 ifndef name

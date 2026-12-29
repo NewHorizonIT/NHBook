@@ -1,0 +1,1589 @@
+basePath: /api/v1
+definitions:
+  github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.CreateUserDTO:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 8
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+      username:
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.CreateUserResponseDTO:
+    properties:
+      access_token:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+      username:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.LoginRequestDTO:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.LoginResponseDTO:
+    properties:
+      access_token:
+        type: string
+      id:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.AdjustStockDTO:
+    properties:
+      delta:
+        type: integer
+    required:
+    - delta
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.AuthorResponseDTO:
+    properties:
+      bio:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO:
+    properties:
+      author_id:
+        type: string
+      author_name:
+        type: string
+      category_id:
+        type: string
+      category_name:
+        type: string
+      cover_image:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      price:
+        type: string
+      publisher_id:
+        type: string
+      publisher_name:
+        type: string
+      stock:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CategoryResponseDTO:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.ChangePriceDTO:
+    properties:
+      price:
+        type: number
+    required:
+    - price
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreateAuthorDTO:
+    properties:
+      bio:
+        maxLength: 2000
+        type: string
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - name
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreateBookDTO:
+    properties:
+      author_id:
+        type: string
+      category_id:
+        type: string
+      cover_image:
+        type: string
+      description:
+        maxLength: 5000
+        type: string
+      price:
+        type: number
+      publisher_id:
+        type: string
+      stock:
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - price
+    - title
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreateCategoryDTO:
+    properties:
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - name
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreatePublisherDTO:
+    properties:
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - name
+    type: object
+  ? github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_BookResponseDTO
+  : properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        type: array
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total_count:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  ? github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_CategoryResponseDTO
+  : properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CategoryResponseDTO'
+        type: array
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total_count:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  ? github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_PublisherResponseDTO
+  : properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PublisherResponseDTO'
+        type: array
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total_count:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PublisherResponseDTO:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdateAuthorDTO:
+    properties:
+      bio:
+        maxLength: 2000
+        type: string
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdateBookDTO:
+    properties:
+      author_id:
+        type: string
+      category_id:
+        type: string
+      cover_image:
+        type: string
+      description:
+        maxLength: 5000
+        type: string
+      price:
+        type: number
+      publisher_id:
+        type: string
+      stock:
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdateCategoryDTO:
+    properties:
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - name
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdatePublisherDTO:
+    properties:
+      name:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - name
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.AddToCartDTO:
+    properties:
+      book_id:
+        type: string
+      quantity:
+        type: integer
+    required:
+    - book_id
+    - quantity
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.AddToCartResponseDTO:
+    properties:
+      id:
+        type: string
+      item_count:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartItemDTO'
+        type: array
+      total:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      item_count:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartItemDTO'
+        type: array
+      total:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartItemDTO:
+    properties:
+      book_id:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      quantity:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.UpdateCartItemDTO:
+    properties:
+      book_id:
+        type: string
+      quantity:
+        type: integer
+    required:
+    - book_id
+    - quantity
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.CreateOrderResponseDTO:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      item_count:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderItemDTO'
+        type: array
+      status:
+        type: string
+      total_amount:
+        type: string
+      user_id:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.ListOrdersDTO:
+    properties:
+      limit:
+        type: integer
+      orders:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderDTO'
+        type: array
+      page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderDTO:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      item_count:
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderItemDTO'
+        type: array
+      status:
+        type: string
+      total_amount:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderItemDTO:
+    properties:
+      book_id:
+        type: string
+      book_title:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      price:
+        type: string
+      quantity:
+        type: integer
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.CreatePaymentDTO:
+    properties:
+      idempotency_key:
+        type: string
+      order_id:
+        type: string
+    required:
+    - idempotency_key
+    - order_id
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.CreatePaymentResponseDTO:
+    properties:
+      amount:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      idempotency_key:
+        type: string
+      order_id:
+        type: string
+      status:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO:
+    properties:
+      amount:
+        type: string
+      id:
+        type: string
+      order_id:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.ProcessPaymentDTO:
+    properties:
+      payment_id:
+        type: string
+    required:
+    - payment_id
+    type: object
+  github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse:
+    properties:
+      code:
+        type: string
+      error: {}
+      message:
+        type: string
+      metadata:
+        $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.Metadata'
+      success:
+        type: boolean
+    type: object
+  github_com_NewHorizonIT_nhbook-api_pkg_response.Metadata:
+    properties:
+      request_id:
+        type: string
+      timestamp:
+        type: string
+    type: object
+host: localhost:5555
+info:
+  contact:
+    email: nguyenanhquandev@gmail.com
+    name: Anh Quan
+  description: API cho hệ thống bán sách
+  termsOfService: https://example.com/terms/
+  title: NHBook API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT tokens
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.LoginRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.LoginResponseDTO'
+      summary: User login
+      tags:
+      - auth
+  /auth/signup:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account
+      parameters:
+      - description: User registration data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.CreateUserDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.CreateUserResponseDTO'
+      summary: Register new user
+      tags:
+      - auth
+  /books:
+    get:
+      consumes:
+      - application/json
+      description: Get all books with optional filtering and pagination
+      parameters:
+      - default: 1
+        description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: 'Page size (default: 10)'
+        in: query
+        name: page_size
+        type: integer
+      - description: Filter by category ID
+        in: query
+        name: category_id
+        type: string
+      - description: Filter by author ID
+        in: query
+        name: author_id
+        type: string
+      - description: Get only active books
+        in: query
+        name: active_only
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_BookResponseDTO'
+        "400":
+          description: Invalid parameters
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get all books
+      tags:
+      - books
+    post:
+      consumes:
+      - application/json
+      description: Create a new book
+      parameters:
+      - description: Book creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreateBookDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        "400":
+          description: Validation failed
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Related entity not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Create a new book
+      tags:
+      - books
+  /books/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete book by ID
+      parameters:
+      - description: Book ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Delete book
+      tags:
+      - books
+    get:
+      consumes:
+      - application/json
+      description: Get book by ID with author, category and publisher details
+      parameters:
+      - description: Book ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get book by ID
+      tags:
+      - books
+    put:
+      consumes:
+      - application/json
+      description: Update book by ID
+      parameters:
+      - description: Book ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Book update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdateBookDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Update book
+      tags:
+      - books
+  /books/{id}/adjust-stock:
+    patch:
+      consumes:
+      - application/json
+      description: Adjust book stock (increase or decrease)
+      parameters:
+      - description: Book ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Stock adjustment data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.AdjustStockDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Adjust book stock
+      tags:
+      - books
+  /books/{id}/change-price:
+    patch:
+      consumes:
+      - application/json
+      description: Change book price
+      parameters:
+      - description: Book ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New price data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.ChangePriceDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Change book price
+      tags:
+      - books
+  /books/{id}/toggle-active:
+    patch:
+      consumes:
+      - application/json
+      description: Toggle book active/inactive status
+      parameters:
+      - description: Book ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.BookResponseDTO'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Book not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Toggle book active status
+      tags:
+      - books
+  /books/authors:
+    post:
+      consumes:
+      - application/json
+      description: Create a new author
+      parameters:
+      - description: Author creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreateAuthorDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.AuthorResponseDTO'
+        "400":
+          description: Validation failed
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Create a new author
+      tags:
+      - authors
+  /books/authors/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete author by ID
+      parameters:
+      - description: Author ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Author not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Delete author
+      tags:
+      - authors
+    get:
+      consumes:
+      - application/json
+      description: Get author by ID
+      parameters:
+      - description: Author ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.AuthorResponseDTO'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Author not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get author by ID
+      tags:
+      - authors
+    put:
+      consumes:
+      - application/json
+      description: Update author by ID
+      parameters:
+      - description: Author ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Author update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdateAuthorDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.AuthorResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Author not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Update author
+      tags:
+      - authors
+  /books/categories:
+    get:
+      consumes:
+      - application/json
+      description: Get all categories with pagination
+      parameters:
+      - default: 1
+        description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: 'Page size (default: 10)'
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_CategoryResponseDTO'
+        "400":
+          description: Invalid parameters
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get all categories
+      tags:
+      - categories
+    post:
+      consumes:
+      - application/json
+      description: Create a new category
+      parameters:
+      - description: Category creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreateCategoryDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CategoryResponseDTO'
+        "400":
+          description: Validation failed
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Create a new category
+      tags:
+      - categories
+  /books/categories/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete category by ID
+      parameters:
+      - description: Category ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Category not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Delete category
+      tags:
+      - categories
+    get:
+      consumes:
+      - application/json
+      description: Get category by ID
+      parameters:
+      - description: Category ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CategoryResponseDTO'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Category not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get category by ID
+      tags:
+      - categories
+    put:
+      consumes:
+      - application/json
+      description: Update category by ID
+      parameters:
+      - description: Category ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Category update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdateCategoryDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CategoryResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Category not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Update category
+      tags:
+      - categories
+  /books/publishers:
+    get:
+      consumes:
+      - application/json
+      description: Get all publishers with pagination
+      parameters:
+      - default: 1
+        description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: 'Page size (default: 10)'
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_PublisherResponseDTO'
+        "400":
+          description: Invalid parameters
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get all publishers
+      tags:
+      - publishers
+    post:
+      consumes:
+      - application/json
+      description: Create a new publisher
+      parameters:
+      - description: Publisher creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.CreatePublisherDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PublisherResponseDTO'
+        "400":
+          description: Validation failed
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Create a new publisher
+      tags:
+      - publishers
+  /books/publishers/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete publisher by ID
+      parameters:
+      - description: Publisher ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Publisher not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Delete publisher
+      tags:
+      - publishers
+    get:
+      consumes:
+      - application/json
+      description: Get publisher by ID
+      parameters:
+      - description: Publisher ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PublisherResponseDTO'
+        "400":
+          description: Invalid ID
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Publisher not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Get publisher by ID
+      tags:
+      - publishers
+    put:
+      consumes:
+      - application/json
+      description: Update publisher by ID
+      parameters:
+      - description: Publisher ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Publisher update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.UpdatePublisherDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PublisherResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "404":
+          description: Publisher not found
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Update publisher
+      tags:
+      - publishers
+  /books/search:
+    get:
+      consumes:
+      - application/json
+      description: Search books by title or description
+      parameters:
+      - description: Search query
+        in: query
+        name: query
+        required: true
+        type: string
+      - default: 1
+        description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: 'Page size (default: 10)'
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_book_application.PaginatedResponse-github_com_NewHorizonIT_nhbook-api_internal_modules_book_application_BookResponseDTO'
+        "400":
+          description: Invalid parameters
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      summary: Search books
+      tags:
+      - books
+  /cart:
+    delete:
+      consumes:
+      - application/json
+      description: Remove all items from user's shopping cart
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Clear cart
+      tags:
+      - cart
+    get:
+      consumes:
+      - application/json
+      description: Retrieve the contents of user's shopping cart
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO'
+      security:
+      - BearerAuth: []
+      summary: Get user's cart
+      tags:
+      - cart
+  /cart/items:
+    post:
+      consumes:
+      - application/json
+      description: Add a book to user's shopping cart
+      parameters:
+      - description: Item to add
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.AddToCartDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.AddToCartResponseDTO'
+      security:
+      - BearerAuth: []
+      summary: Add item to cart
+      tags:
+      - cart
+    put:
+      consumes:
+      - application/json
+      description: Update the quantity of a book in user's shopping cart
+      parameters:
+      - description: Item quantity to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.UpdateCartItemDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO'
+      security:
+      - BearerAuth: []
+      summary: Update item quantity in cart
+      tags:
+      - cart
+  /cart/items/{book_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a book from user's shopping cart
+      parameters:
+      - description: Book ID
+        in: path
+        name: book_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Remove item from cart
+      tags:
+      - cart
+  /orders:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve paginated list of user's orders
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.ListOrdersDTO'
+      security:
+      - BearerAuth: []
+      summary: List user's orders
+      tags:
+      - orders
+    post:
+      consumes:
+      - application/json
+      description: Create a new order from user's shopping cart
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.CreateOrderResponseDTO'
+      security:
+      - BearerAuth: []
+      summary: Create order from cart
+      tags:
+      - orders
+  /orders/{order_id}:
+    delete:
+      consumes:
+      - application/json
+      description: Cancel a pending or paid order
+      parameters:
+      - description: Order ID
+        in: path
+        name: order_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Cancel order
+      tags:
+      - orders
+    get:
+      consumes:
+      - application/json
+      description: Retrieve order details by order ID
+      parameters:
+      - description: Order ID
+        in: path
+        name: order_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderDTO'
+      security:
+      - BearerAuth: []
+      summary: Get order details
+      tags:
+      - orders
+  /payments:
+    post:
+      consumes:
+      - application/json
+      description: Create a payment record for an order
+      parameters:
+      - description: Payment creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.CreatePaymentDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.CreatePaymentResponseDTO'
+      security:
+      - BearerAuth: []
+      summary: Create payment for order
+      tags:
+      - payments
+  /payments/{payment_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve payment status by payment ID
+      parameters:
+      - description: Payment ID
+        in: path
+        name: payment_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO'
+      security:
+      - BearerAuth: []
+      summary: Get payment status
+      tags:
+      - payments
+  /payments/process:
+    post:
+      consumes:
+      - application/json
+      description: Process a payment through payment gateway
+      parameters:
+      - description: Payment ID to process
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.ProcessPaymentDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO'
+      security:
+      - BearerAuth: []
+      summary: Process payment
+      tags:
+      - payments
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -6,7 +6,7 @@ import (
 authoruc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application/usecase/author"
 bookuc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application/usecase/book"
 categoryuc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application/usecase/category"
-publisheruc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application/usecase/pulisher"
+publisheruc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application/usecase/publisher"
 "github.com/NewHorizonIT/nhbook-api/internal/modules/book/infrastructure"
 presentation "github.com/NewHorizonIT/nhbook-api/internal/modules/book/presentation"
 "github.com/NewHorizonIT/nhbook-api/internal/shared/infrastructure/cache"
