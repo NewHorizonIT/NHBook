@@ -9,7 +9,6 @@ categoryuc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application
 publisheruc "github.com/NewHorizonIT/nhbook-api/internal/modules/book/application/usecase/publisher"
 "github.com/NewHorizonIT/nhbook-api/internal/modules/book/infrastructure"
 presentation "github.com/NewHorizonIT/nhbook-api/internal/modules/book/presentation"
-"github.com/NewHorizonIT/nhbook-api/internal/shared/infrastructure/cache"
 "github.com/gin-gonic/gin"
 )
 
@@ -19,12 +18,12 @@ type BookModule struct {
 }
 
 // NewBookModule khởi tạo book module với tất cả dependencies
-func NewBookModule(db *sql.DB, cacheService cache.ICache) *BookModule {
+func NewBookModule(db *sql.DB) *BookModule {
 	// 1. Infrastructure Layer - Repositories
-	authorRepo := infrastructure.NewAuthorRepository(db, cacheService)
-	categoryRepo := infrastructure.NewCategoryRepository(db, cacheService)
-	publisherRepo := infrastructure.NewPublisherRepository(db, cacheService)
-	bookRepo := infrastructure.NewBookRepository(db, cacheService)
+	authorRepo := infrastructure.NewAuthorRepository(db)
+	categoryRepo := infrastructure.NewCategoryRepository(db)
+	publisherRepo := infrastructure.NewPublisherRepository(db)
+	bookRepo := infrastructure.NewBookRepository(db)
 
 	// 2. Application Layer - Author UseCases
 	createAuthorUsecase := authoruc.NewCreateAuthorUsecase(authorRepo)

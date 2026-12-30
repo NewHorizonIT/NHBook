@@ -3,51 +3,27 @@ package infrastructure
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"time"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/book/domain"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/book/infrastructure/sqlc"
 	"github.com/NewHorizonIT/nhbook-api/internal/shared"
-	"github.com/NewHorizonIT/nhbook-api/internal/shared/infrastructure/cache"
 	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/NewHorizonIT/nhbook-api/pkg/helper"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
-// Cache key prefixes
-const (
-	authorKeyPrefix    = "author:"
-	categoryKeyPrefix  = "category:"
-	publisherKeyPrefix = "publisher:"
-	bookKeyPrefix      = "book:"
-
-	// Cache TTLs
-	defaultTTL     = 15 * time.Minute
-	listTTL        = 5 * time.Minute
-	shortTTL       = 2 * time.Minute
-	entityCacheTTL = 30 * time.Minute
-)
-
 type AuthorRepository struct {
-	db    *sql.DB
-	q     *sqlc.Queries
-	cache cache.ICache
+	db *sql.DB
+	q  *sqlc.Queries
 }
 
-func NewAuthorRepository(db *sql.DB, cache cache.ICache) domain.IAuthorRepository {
+func NewAuthorRepository(db *sql.DB) domain.IAuthorRepository {
 	return &AuthorRepository{
-		db:    db,
-		q:     sqlc.New(db),
-		cache: cache,
+		db: db,
+		q:  sqlc.New(db),
 	}
-}
-
-func (r *AuthorRepository) cacheKey(id uuid.UUID) string {
-	return fmt.Sprintf("%s%s", authorKeyPrefix, id.String())
 }
 
 func (r *AuthorRepository) Create(ctx context.Context, author *domain.Author) error {
@@ -62,23 +38,10 @@ func (r *AuthorRepository) Create(ctx context.Context, author *domain.Author) er
 		return errs.Wrap(err, "AuthorRepository.Create", "INTERNAL_ERROR", "failed to create author")
 	}
 
-	// Cache the new author
-	_ = r.cache.Set(ctx, r.cacheKey(author.ID), author, entityCacheTTL)
-
 	return nil
 }
 
 func (r *AuthorRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Author, error) {
-	cacheKey := r.cacheKey(id)
-
-	// Try cache first (Cache-Aside: Read)
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if author, ok := r.unmarshalAuthor(cached); ok {
-			return author, nil
-		}
-	}
-
-	// Cache miss - read from DB
 	dbAuthor, err := r.q.GetAuthorByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -88,9 +51,6 @@ func (r *AuthorRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.A
 	}
 
 	author := r.toDomainAuthor(dbAuthor)
-
-	// Update cache
-	_ = r.cache.Set(ctx, cacheKey, author, entityCacheTTL)
 
 	return author, nil
 }
@@ -137,9 +97,6 @@ func (r *AuthorRepository) Update(ctx context.Context, author *domain.Author) er
 		return errs.Wrap(err, "AuthorRepository.Update", "INTERNAL_ERROR", "failed to update author")
 	}
 
-	// Invalidate cache (Cache-Aside: Write)
-	_ = r.cache.Delete(ctx, r.cacheKey(author.ID))
-
 	return nil
 }
 
@@ -148,9 +105,6 @@ func (r *AuthorRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	if err != nil {
 		return errs.Wrap(err, "AuthorRepository.Delete", "INTERNAL_ERROR", "failed to delete author")
 	}
-
-	// Invalidate cache
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
 
 	return nil
 }
@@ -172,42 +126,20 @@ func (r *AuthorRepository) toDomainAuthor(a sqlc.Author) *domain.Author {
 	}
 }
 
-func (r *AuthorRepository) unmarshalAuthor(data any) (*domain.Author, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var author domain.Author
-	if err := json.Unmarshal(bytes, &author); err != nil {
-		return nil, false
-	}
-	return &author, true
-}
-
 // ============================================================================
 // CATEGORY REPOSITORY
 // ============================================================================
 
 type CategoryRepository struct {
-	db    *sql.DB
-	q     *sqlc.Queries
-	cache cache.ICache
+	db *sql.DB
+	q  *sqlc.Queries
 }
 
-func NewCategoryRepository(db *sql.DB, cache cache.ICache) domain.ICategoryRepository {
+func NewCategoryRepository(db *sql.DB) domain.ICategoryRepository {
 	return &CategoryRepository{
-		db:    db,
-		q:     sqlc.New(db),
-		cache: cache,
+		db: db,
+		q:  sqlc.New(db),
 	}
-}
-
-func (r *CategoryRepository) cacheKey(id uuid.UUID) string {
-	return fmt.Sprintf("%s%s", categoryKeyPrefix, id.String())
-}
-
-func (r *CategoryRepository) allCacheKey() string {
-	return categoryKeyPrefix + "all"
 }
 
 func (r *CategoryRepository) Create(ctx context.Context, category *domain.Category) error {
@@ -221,24 +153,10 @@ func (r *CategoryRepository) Create(ctx context.Context, category *domain.Catego
 		return errs.Wrap(err, "CategoryRepository.Create", "INTERNAL_ERROR", "failed to create category")
 	}
 
-	// Cache the new category & invalidate list cache
-	_ = r.cache.Set(ctx, r.cacheKey(category.ID), category, entityCacheTTL)
-	_ = r.cache.Delete(ctx, r.allCacheKey())
-
 	return nil
 }
 
 func (r *CategoryRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Category, error) {
-	cacheKey := r.cacheKey(id)
-
-	// Try cache first
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if category, ok := r.unmarshalCategory(cached); ok {
-			return category, nil
-		}
-	}
-
-	// Cache miss
 	dbCategory, err := r.q.GetCategoryByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -248,8 +166,6 @@ func (r *CategoryRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain
 	}
 
 	category := r.toDomainCategory(dbCategory)
-	_ = r.cache.Set(ctx, cacheKey, category, entityCacheTTL)
-
 	return category, nil
 }
 
@@ -273,15 +189,6 @@ func (r *CategoryRepository) GetAll(ctx context.Context, pagination shared.Pagin
 }
 
 func (r *CategoryRepository) GetAllWithoutPagination(ctx context.Context) ([]domain.Category, error) {
-	cacheKey := r.allCacheKey()
-
-	// Try cache first
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if categories, ok := r.unmarshalCategories(cached); ok {
-			return categories, nil
-		}
-	}
-
 	dbCategories, err := r.q.GetAllCategories(ctx)
 	if err != nil {
 		return nil, errs.Wrap(err, "CategoryRepository.GetAllWithoutPagination", "INTERNAL_ERROR", "failed to get all categories")
@@ -291,8 +198,6 @@ func (r *CategoryRepository) GetAllWithoutPagination(ctx context.Context) ([]dom
 	for i, c := range dbCategories {
 		categories[i] = *r.toDomainCategory(c)
 	}
-
-	_ = r.cache.Set(ctx, cacheKey, categories, listTTL)
 
 	return categories, nil
 }
@@ -319,10 +224,6 @@ func (r *CategoryRepository) Update(ctx context.Context, category *domain.Catego
 		return errs.Wrap(err, "CategoryRepository.Update", "INTERNAL_ERROR", "failed to update category")
 	}
 
-	// Invalidate caches
-	_ = r.cache.Delete(ctx, r.cacheKey(category.ID))
-	_ = r.cache.Delete(ctx, r.allCacheKey())
-
 	return nil
 }
 
@@ -331,9 +232,6 @@ func (r *CategoryRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	if err != nil {
 		return errs.Wrap(err, "CategoryRepository.Delete", "INTERNAL_ERROR", "failed to delete category")
 	}
-
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.allCacheKey())
 
 	return nil
 }
@@ -362,54 +260,20 @@ func (r *CategoryRepository) toDomainCategory(c sqlc.Category) *domain.Category 
 	}
 }
 
-func (r *CategoryRepository) unmarshalCategory(data any) (*domain.Category, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var category domain.Category
-	if err := json.Unmarshal(bytes, &category); err != nil {
-		return nil, false
-	}
-	return &category, true
-}
-
-func (r *CategoryRepository) unmarshalCategories(data any) ([]domain.Category, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var categories []domain.Category
-	if err := json.Unmarshal(bytes, &categories); err != nil {
-		return nil, false
-	}
-	return categories, true
-}
-
 // ============================================================================
 // PUBLISHER REPOSITORY
 // ============================================================================
 
 type PublisherRepository struct {
-	db    *sql.DB
-	q     *sqlc.Queries
-	cache cache.ICache
+	db *sql.DB
+	q  *sqlc.Queries
 }
 
-func NewPublisherRepository(db *sql.DB, cache cache.ICache) domain.IPublisherRepository {
+func NewPublisherRepository(db *sql.DB) domain.IPublisherRepository {
 	return &PublisherRepository{
-		db:    db,
-		q:     sqlc.New(db),
-		cache: cache,
+		db: db,
+		q:  sqlc.New(db),
 	}
-}
-
-func (r *PublisherRepository) cacheKey(id uuid.UUID) string {
-	return fmt.Sprintf("%s%s", publisherKeyPrefix, id.String())
-}
-
-func (r *PublisherRepository) allCacheKey() string {
-	return publisherKeyPrefix + "all"
 }
 
 func (r *PublisherRepository) Create(ctx context.Context, publisher *domain.Publisher) error {
@@ -423,21 +287,10 @@ func (r *PublisherRepository) Create(ctx context.Context, publisher *domain.Publ
 		return errs.Wrap(err, "PublisherRepository.Create", "INTERNAL_ERROR", "failed to create publisher")
 	}
 
-	_ = r.cache.Set(ctx, r.cacheKey(publisher.ID), publisher, entityCacheTTL)
-	_ = r.cache.Delete(ctx, r.allCacheKey())
-
 	return nil
 }
 
 func (r *PublisherRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Publisher, error) {
-	cacheKey := r.cacheKey(id)
-
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if publisher, ok := r.unmarshalPublisher(cached); ok {
-			return publisher, nil
-		}
-	}
-
 	dbPublisher, err := r.q.GetPublisherByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -447,8 +300,6 @@ func (r *PublisherRepository) GetByID(ctx context.Context, id uuid.UUID) (*domai
 	}
 
 	publisher := r.toDomainPublisher(dbPublisher)
-	_ = r.cache.Set(ctx, cacheKey, publisher, entityCacheTTL)
-
 	return publisher, nil
 }
 
@@ -472,14 +323,6 @@ func (r *PublisherRepository) GetAll(ctx context.Context, pagination shared.Pagi
 }
 
 func (r *PublisherRepository) GetAllWithoutPagination(ctx context.Context) ([]domain.Publisher, error) {
-	cacheKey := r.allCacheKey()
-
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if publishers, ok := r.unmarshalPublishers(cached); ok {
-			return publishers, nil
-		}
-	}
-
 	dbPublishers, err := r.q.GetAllPublishers(ctx)
 	if err != nil {
 		return nil, errs.Wrap(err, "PublisherRepository.GetAllWithoutPagination", "INTERNAL_ERROR", "failed to get all publishers")
@@ -489,8 +332,6 @@ func (r *PublisherRepository) GetAllWithoutPagination(ctx context.Context) ([]do
 	for i, p := range dbPublishers {
 		publishers[i] = *r.toDomainPublisher(p)
 	}
-
-	_ = r.cache.Set(ctx, cacheKey, publishers, listTTL)
 
 	return publishers, nil
 }
@@ -517,9 +358,6 @@ func (r *PublisherRepository) Update(ctx context.Context, publisher *domain.Publ
 		return errs.Wrap(err, "PublisherRepository.Update", "INTERNAL_ERROR", "failed to update publisher")
 	}
 
-	_ = r.cache.Delete(ctx, r.cacheKey(publisher.ID))
-	_ = r.cache.Delete(ctx, r.allCacheKey())
-
 	return nil
 }
 
@@ -528,9 +366,6 @@ func (r *PublisherRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	if err != nil {
 		return errs.Wrap(err, "PublisherRepository.Delete", "INTERNAL_ERROR", "failed to delete publisher")
 	}
-
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.allCacheKey())
 
 	return nil
 }
@@ -551,54 +386,20 @@ func (r *PublisherRepository) toDomainPublisher(p sqlc.Publisher) *domain.Publis
 	}
 }
 
-func (r *PublisherRepository) unmarshalPublisher(data any) (*domain.Publisher, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var publisher domain.Publisher
-	if err := json.Unmarshal(bytes, &publisher); err != nil {
-		return nil, false
-	}
-	return &publisher, true
-}
-
-func (r *PublisherRepository) unmarshalPublishers(data any) ([]domain.Publisher, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var publishers []domain.Publisher
-	if err := json.Unmarshal(bytes, &publishers); err != nil {
-		return nil, false
-	}
-	return publishers, true
-}
-
 // ============================================================================
 // BOOK REPOSITORY
 // ============================================================================
 
 type BookRepository struct {
-	db    *sql.DB
-	q     *sqlc.Queries
-	cache cache.ICache
+	db *sql.DB
+	q  *sqlc.Queries
 }
 
-func NewBookRepository(db *sql.DB, cache cache.ICache) domain.IBookRepository {
+func NewBookRepository(db *sql.DB) domain.IBookRepository {
 	return &BookRepository{
-		db:    db,
-		q:     sqlc.New(db),
-		cache: cache,
+		db: db,
+		q:  sqlc.New(db),
 	}
-}
-
-func (r *BookRepository) cacheKey(id uuid.UUID) string {
-	return fmt.Sprintf("%s%s", bookKeyPrefix, id.String())
-}
-
-func (r *BookRepository) cacheKeyWithRelations(id uuid.UUID) string {
-	return fmt.Sprintf("%srelations:%s", bookKeyPrefix, id.String())
 }
 
 // CRUD Operations
@@ -622,20 +423,10 @@ func (r *BookRepository) Create(ctx context.Context, book *domain.Book) error {
 		return errs.Wrap(err, "BookRepository.Create", "INTERNAL_ERROR", "failed to create book")
 	}
 
-	_ = r.cache.Set(ctx, r.cacheKey(book.ID), book, entityCacheTTL)
-
 	return nil
 }
 
 func (r *BookRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Book, error) {
-	cacheKey := r.cacheKey(id)
-
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if book, ok := r.unmarshalBook(cached); ok {
-			return book, nil
-		}
-	}
-
 	dbBook, err := r.q.GetBookByIDSimple(ctx, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -645,20 +436,10 @@ func (r *BookRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Boo
 	}
 
 	book := r.toDomainBook(dbBook)
-	_ = r.cache.Set(ctx, cacheKey, book, entityCacheTTL)
-
 	return book, nil
 }
 
 func (r *BookRepository) GetByIDWithRelations(ctx context.Context, id uuid.UUID) (*domain.BookWithRelations, error) {
-	cacheKey := r.cacheKeyWithRelations(id)
-
-	if cached, err := r.cache.Get(ctx, cacheKey); err == nil {
-		if book, ok := r.unmarshalBookWithRelations(cached); ok {
-			return book, nil
-		}
-	}
-
 	dbBook, err := r.q.GetBookByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -668,8 +449,6 @@ func (r *BookRepository) GetByIDWithRelations(ctx context.Context, id uuid.UUID)
 	}
 
 	book := r.rowToBookWithRelations(dbBook)
-	_ = r.cache.Set(ctx, cacheKey, book, defaultTTL)
-
 	return book, nil
 }
 
@@ -694,10 +473,6 @@ func (r *BookRepository) Update(ctx context.Context, book *domain.Book) error {
 		return errs.Wrap(err, "BookRepository.Update", "INTERNAL_ERROR", "failed to update book")
 	}
 
-	// Invalidate caches
-	_ = r.cache.Delete(ctx, r.cacheKey(book.ID))
-	_ = r.cache.Delete(ctx, r.cacheKeyWithRelations(book.ID))
-
 	return nil
 }
 
@@ -706,9 +481,6 @@ func (r *BookRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	if err != nil {
 		return errs.Wrap(err, "BookRepository.Delete", "INTERNAL_ERROR", "failed to delete book")
 	}
-
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.cacheKeyWithRelations(id))
 
 	return nil
 }
@@ -871,10 +643,6 @@ func (r *BookRepository) AdjustStock(ctx context.Context, id uuid.UUID, delta in
 
 	book := r.toDomainBook(dbBook)
 
-	// Update cache
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.cacheKeyWithRelations(id))
-
 	return book, nil
 }
 
@@ -922,9 +690,6 @@ func (r *BookRepository) ChangePrice(ctx context.Context, id uuid.UUID, newPrice
 
 	book := r.toDomainBook(dbBook)
 
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.cacheKeyWithRelations(id))
-
 	return book, nil
 }
 
@@ -940,9 +705,6 @@ func (r *BookRepository) ToggleActive(ctx context.Context, id uuid.UUID) (*domai
 	}
 
 	book := r.toDomainBook(dbBook)
-
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.cacheKeyWithRelations(id))
 
 	return book, nil
 }
@@ -962,9 +724,6 @@ func (r *BookRepository) SetActive(ctx context.Context, id uuid.UUID, isActive b
 	}
 
 	book := r.toDomainBook(dbBook)
-
-	_ = r.cache.Delete(ctx, r.cacheKey(id))
-	_ = r.cache.Delete(ctx, r.cacheKeyWithRelations(id))
 
 	return book, nil
 }
@@ -1240,28 +999,4 @@ func (r *BookRepository) getLowStockBooksRowsToBookWithRelations(rows []sqlc.Get
 		}
 	}
 	return books
-}
-
-func (r *BookRepository) unmarshalBook(data any) (*domain.Book, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var book domain.Book
-	if err := json.Unmarshal(bytes, &book); err != nil {
-		return nil, false
-	}
-	return &book, true
-}
-
-func (r *BookRepository) unmarshalBookWithRelations(data any) (*domain.BookWithRelations, bool) {
-	bytes, err := json.Marshal(data)
-	if err != nil {
-		return nil, false
-	}
-	var book domain.BookWithRelations
-	if err := json.Unmarshal(bytes, &book); err != nil {
-		return nil, false
-	}
-	return &book, true
 }

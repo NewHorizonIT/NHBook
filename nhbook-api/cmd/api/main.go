@@ -105,7 +105,7 @@ func main() {
 	log.App.Info("Auth module initialized successfully")
 
 	// Book Module
-	book := bookModule.NewBookModule(db, redis)
+	book := bookModule.NewBookModule(db)
 	book.RegisterRoutes(apiGroup)
 	log.App.Info("Book module initialized successfully")
 
