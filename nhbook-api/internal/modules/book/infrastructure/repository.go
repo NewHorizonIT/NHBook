@@ -452,28 +452,34 @@ func (r *BookRepository) GetByIDWithRelations(ctx context.Context, id uuid.UUID)
 	return book, nil
 }
 
-func (r *BookRepository) Update(ctx context.Context, book *domain.Book) error {
-	params := sqlc.UpdateBookParams{
-		ID:          book.ID,
-		Title:       sql.NullString{String: book.Title, Valid: true},
-		Description: helper.NullString(book.Description),
-		Price:       sql.NullString{String: book.Price.String(), Valid: true},
-		Stock:       sql.NullInt32{Int32: book.Stock.Value(), Valid: true},
-		AuthorID:    helper.NullUUID(book.AuthorID),
-		CategoryID:  helper.NullUUID(book.CategoryID),
-		PublisherID: helper.NullUUID(book.PublisherID),
-		CoverImage:  helper.NullString(book.CoverImage),
+// Update leaves fields that are nil in params untouched in the database, so it
+// cannot overwrite a concurrent stock or price change with a stale value.
+func (r *BookRepository) Update(ctx context.Context, id uuid.UUID, params domain.UpdateBookParams) (*domain.Book, error) {
+	dbParams := sqlc.UpdateBookParams{
+		ID:          id,
+		Title:       helper.NullString(params.Title),
+		Description: helper.NullString(params.Description),
+		AuthorID:    helper.NullUUID(params.AuthorID),
+		CategoryID:  helper.NullUUID(params.CategoryID),
+		PublisherID: helper.NullUUID(params.PublisherID),
+		CoverImage:  helper.NullString(params.CoverImage),
+	}
+	if params.Price != nil {
+		dbParams.Price = sql.NullString{String: params.Price.String(), Valid: true}
+	}
+	if params.Stock != nil {
+		dbParams.Stock = sql.NullInt32{Int32: *params.Stock, Valid: true}
 	}
 
-	_, err := r.q.UpdateBook(ctx, params)
+	dbBook, err := r.q.UpdateBook(ctx, dbParams)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return domain.ErrBookNotFound
+			return nil, domain.ErrBookNotFound
 		}
-		return errs.Wrap(err, "BookRepository.Update", "INTERNAL_ERROR", "failed to update book")
+		return nil, errs.Wrap(err, "BookRepository.Update", "INTERNAL_ERROR", "failed to update book")
 	}
 
-	return nil
+	return r.toDomainBook(dbBook), nil
 }
 
 func (r *BookRepository) Delete(ctx context.Context, id uuid.UUID) error {

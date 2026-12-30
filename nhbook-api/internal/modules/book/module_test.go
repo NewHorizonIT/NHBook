@@ -142,3 +142,36 @@ func TestStockNeverGoesNegative(t *testing.T) {
 		t.Errorf("unknown book = %d, want 404", status)
 	}
 }
+
+func TestUpdateKeepsConcurrentStockChanges(t *testing.T) {
+	router := newRouter(t)
+	path := "/books/" + createBook(t, router)
+	if status, _ := call(t, router, http.MethodPut, path, `{"stock":100}`); status != http.StatusOK {
+		t.Fatalf("set stock = %d", status)
+	}
+
+	// Rename the book over and over while its stock goes down.
+	stop, renamed := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(renamed)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				call(t, router, http.MethodPut, path, `{"title":"Renamed"}`)
+			}
+		}
+	}()
+	for range 100 {
+		if status, _ := call(t, router, http.MethodPatch, path+"/adjust-stock", `{"delta":-1}`); status != http.StatusOK {
+			t.Errorf("adjust = %d, want 200", status)
+		}
+	}
+	close(stop)
+	<-renamed
+
+	if _, got := call(t, router, http.MethodGet, path, ""); got.Stock != 0 || got.Title != "Renamed" {
+		t.Errorf("got %+v, want stock 0 and title Renamed", got)
+	}
+}

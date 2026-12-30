@@ -72,7 +72,8 @@ type IBookRepository interface {
 	Create(ctx context.Context, book *Book) error
 	GetByID(ctx context.Context, id uuid.UUID) (*Book, error)
 	GetByIDWithRelations(ctx context.Context, id uuid.UUID) (*BookWithRelations, error)
-	Update(ctx context.Context, book *Book) error
+	// Update writes only the fields set in params and returns the stored book.
+	Update(ctx context.Context, id uuid.UUID, params UpdateBookParams) (*Book, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 	Exists(ctx context.Context, id uuid.UUID) (bool, error)
 
