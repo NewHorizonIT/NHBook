@@ -630,12 +630,20 @@ func (r *BookRepository) SearchCount(ctx context.Context, query string) (int64, 
 func (r *BookRepository) AdjustStock(ctx context.Context, id uuid.UUID, delta int32) (*domain.Book, error) {
 	params := sqlc.AdjustStockParams{
 		ID:    id,
-		Stock: delta,
+		Delta: delta,
 	}
 
 	dbBook, err := r.q.AdjustStock(ctx, params)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			// No row updated: either the book is gone or the stock would go negative.
+			exists, err := r.Exists(ctx, id)
+			if err != nil {
+				return nil, err
+			}
+			if exists {
+				return nil, domain.ErrInsufficientStock
+			}
 			return nil, domain.ErrBookNotFound
 		}
 		return nil, errs.Wrap(err, "BookRepository.AdjustStock", "INTERNAL_ERROR", "failed to adjust stock")

@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/book"
@@ -105,5 +106,39 @@ func TestInvalidPriceRejected(t *testing.T) {
 
 	if status, got := call(t, router, http.MethodPatch, path+"/change-price", `{"price":"20"}`); status != http.StatusOK || got.Price != "20.00" {
 		t.Errorf("valid change = %d %+v, want price 20.00", status, got)
+	}
+}
+
+func TestStockNeverGoesNegative(t *testing.T) {
+	router := newRouter(t)
+	path := "/books/" + createBook(t, router)
+
+	if status, _ := call(t, router, http.MethodPatch, path+"/adjust-stock", `{"delta":-4}`); status != http.StatusBadRequest {
+		t.Errorf("adjust below zero = %d, want 400", status)
+	}
+
+	// Ten concurrent decrements on a stock of 3: exactly three succeed.
+	var wg sync.WaitGroup
+	statuses := make([]int, 10)
+	for i := range statuses {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			statuses[i], _ = call(t, router, http.MethodPatch, path+"/adjust-stock", `{"delta":-1}`)
+		}()
+	}
+	wg.Wait()
+
+	ok := 0
+	for _, status := range statuses {
+		if status == http.StatusOK {
+			ok++
+		}
+	}
+	if _, got := call(t, router, http.MethodGet, path, ""); ok != 3 || got.Stock != 0 {
+		t.Errorf("%d decrements succeeded, stock = %d; want 3 and 0", ok, got.Stock)
+	}
+	if status, _ := call(t, router, http.MethodPatch, "/books/00000000-0000-0000-0000-000000000001/adjust-stock", `{"delta":1}`); status != http.StatusNotFound {
+		t.Errorf("unknown book = %d, want 404", status)
 	}
 }
