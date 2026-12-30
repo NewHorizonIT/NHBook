@@ -109,3 +109,16 @@ func TestTokensLiveForConfiguredMinutes(t *testing.T) {
 		assertTTL(t, name+" refresh", res.refreshToken, 7*24*time.Hour)
 	}
 }
+
+func TestSignUpIgnoresRoleAndStatusFromRequest(t *testing.T) {
+	res := post(t, newRouter(), "/auth/signup",
+		`{"username":"an","email":"an@example.com","password":"password1","role":"ADMIN","status":"INACTIVE"}`,
+		http.StatusCreated)
+
+	if res.Role != "CUSTOMER" || res.Status != "ACTIVE" {
+		t.Errorf("got role=%s status=%s, want CUSTOMER/ACTIVE", res.Role, res.Status)
+	}
+	if claims := assertTTL(t, "access", res.accessToken, 15*time.Minute); claims.Role != "CUSTOMER" {
+		t.Errorf("token role = %s, want CUSTOMER", claims.Role)
+	}
+}

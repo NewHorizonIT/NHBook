@@ -38,8 +38,8 @@ func (uc *CreateUserUsecase) Execute(ctx context.Context, dto *application.Creat
 		return nil, domain.ErrUsernameAlreadyUsed
 	}
 
-	// 2. Tạo domain entity
-	user, err := domain.NewUser(dto.Username, dto.Email, dto.Password, dto.Role, dto.Status)
+	// 2. Tạo domain entity (đăng ký công khai luôn là CUSTOMER / ACTIVE)
+	user, err := domain.NewUser(dto.Username, dto.Email, dto.Password, domain.RoleUser.String(), domain.StatusActive.String())
 	if err != nil {
 		log.Error("CreateUser: Failed to create domain entity", zap.Error(err))
 		return nil, err

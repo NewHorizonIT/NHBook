@@ -1708,12 +1708,6 @@ const docTemplate = `{
                     "type": "string",
                     "minLength": 8
                 },
-                "role": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
                 "username": {
                     "type": "string"
                 }
