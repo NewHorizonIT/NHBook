@@ -1,6 +1,10 @@
 package config
 
-import "github.com/NewHorizonIT/nhbook-api/pkg/logger"
+import (
+	"time"
+
+	"github.com/NewHorizonIT/nhbook-api/pkg/logger"
+)
 
 type Config struct {
 	App   AppConfig           `mapstructure:"app" validate:"required"`
@@ -38,4 +42,12 @@ type JWTConfig struct {
 	Secret                   string `mapstructure:"secret" validate:"required"`
 	AccessExpirationMinutes  int    `mapstructure:"exp_access_minutes" validate:"required"`
 	RefreshExpirationMinutes int    `mapstructure:"exp_refresh_minutes" validate:"required"`
+}
+
+func (c JWTConfig) AccessTTL() time.Duration {
+	return time.Duration(c.AccessExpirationMinutes) * time.Minute
+}
+
+func (c JWTConfig) RefreshTTL() time.Duration {
+	return time.Duration(c.RefreshExpirationMinutes) * time.Minute
 }
