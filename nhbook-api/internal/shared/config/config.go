@@ -18,7 +18,7 @@ type AppConfig struct {
 	Host            string `mapstructure:"host" validate:"required"`
 	Port            int    `mapstructure:"port" validate:"required"`
 	Name            string `mapstructure:"name" validate:"required"`
-	DevelopmentMode bool   `mapstructure:"development_mode" validate:"required"`
+	DevelopmentMode bool   `mapstructure:"development_mode"`
 }
 
 type DbConfig struct {
