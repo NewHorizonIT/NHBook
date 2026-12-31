@@ -87,9 +87,9 @@ func post(t *testing.T, router http.Handler, path, body string, wantStatus int) 
 	return out
 }
 
-func assertTTL(t *testing.T, name, token string, want time.Duration) *auth.Claims {
+func assertToken(t *testing.T, name, token string, tokenType auth.TokenType, want time.Duration) *auth.Claims {
 	t.Helper()
-	claims, err := auth.ParseJWT(token, testSecret)
+	claims, err := auth.ParseJWT(token, testSecret, tokenType)
 	if err != nil {
 		t.Fatalf("%s token is not valid: %v", name, err)
 	}
@@ -105,8 +105,8 @@ func TestTokensLiveForConfiguredMinutes(t *testing.T) {
 	login := post(t, router, "/auth/login", `{"email":"an@example.com","password":"password1"}`, http.StatusOK)
 
 	for name, res := range map[string]authResult{"signup": signup, "login": login} {
-		assertTTL(t, name+" access", res.accessToken, 15*time.Minute)
-		assertTTL(t, name+" refresh", res.refreshToken, 7*24*time.Hour)
+		assertToken(t, name+" access", res.accessToken, auth.AccessToken, 15*time.Minute)
+		assertToken(t, name+" refresh", res.refreshToken, auth.RefreshToken, 7*24*time.Hour)
 	}
 }
 
@@ -118,7 +118,7 @@ func TestSignUpIgnoresRoleAndStatusFromRequest(t *testing.T) {
 	if res.Role != "CUSTOMER" || res.Status != "ACTIVE" {
 		t.Errorf("got role=%s status=%s, want CUSTOMER/ACTIVE", res.Role, res.Status)
 	}
-	if claims := assertTTL(t, "access", res.accessToken, 15*time.Minute); claims.Role != "CUSTOMER" {
+	if claims := assertToken(t, "access", res.accessToken, auth.AccessToken, 15*time.Minute); claims.Role != "CUSTOMER" {
 		t.Errorf("token role = %s, want CUSTOMER", claims.Role)
 	}
 }

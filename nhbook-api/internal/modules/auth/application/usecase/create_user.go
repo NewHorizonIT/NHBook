@@ -54,13 +54,13 @@ func (uc *CreateUserUsecase) Execute(ctx context.Context, dto *application.Creat
 	}
 
 	// 5. Generate token
-	accessToken, err := auth.GenerateJWT(user.GetID(), user.Role.String(), uc.jwtConf.Secret, uc.jwtConf.AccessTTL())
+	accessToken, err := auth.GenerateJWT(auth.AccessToken, user.GetID(), user.Role.String(), uc.jwtConf.Secret, uc.jwtConf.AccessTTL())
 	if err != nil {
 		log.Error("CreateUser: Failed to generate access token", zap.Error(err))
 		return nil, err
 	}
 
-	refreshToken, err := auth.GenerateJWT(user.GetID(), user.Role.String(), uc.jwtConf.Secret, uc.jwtConf.RefreshTTL())
+	refreshToken, err := auth.GenerateJWT(auth.RefreshToken, user.GetID(), user.Role.String(), uc.jwtConf.Secret, uc.jwtConf.RefreshTTL())
 	if err != nil {
 		log.Error("CreateUser: Failed to generate refresh token", zap.Error(err))
 		return nil, err

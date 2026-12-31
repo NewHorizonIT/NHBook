@@ -23,13 +23,13 @@ func AuthMiddleware(cnf config.JWTConfig) gin.HandlerFunc {
 		// Get secret key from config
 		secretKey := cnf.Secret
 		// Validate the token
-		claims, err := auth.ParseJWT(tokenString, secretKey)
+		claims, err := auth.ParseJWT(tokenString, secretKey, auth.AccessToken)
 		if err != nil {
 			c.AbortWithStatusJSON(401, gin.H{"error": "Invalid token"})
 			return
 		}
 		// Set user information in context
-		c.Set("user_id", claims.UserID)
+		c.Set("user_id", claims.Subject)
 		c.Set("user_role", claims.Role)
 		c.Next()
 	}
