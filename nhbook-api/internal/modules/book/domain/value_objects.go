@@ -9,8 +9,17 @@ type Price struct {
 	value decimal.Decimal
 }
 
+// maxPrice is the largest value that fits the NUMERIC(12,2) column.
+var maxPrice = decimal.New(999999999999, -2)
+
+// NewPrice accepts 0.01 to maxPrice with at most two decimal places.
 func NewPrice(value decimal.Decimal) (Price, error) {
-	if value.LessThanOrEqual(decimal.Zero) {
+	// Check the exponent first: comparing or rounding a number like
+	// 1e100000000 expands it and can take minutes.
+	if exp := value.Exponent(); exp > 10 || exp < -18 {
+		return Price{}, ErrBookPriceInvalid
+	}
+	if !value.IsPositive() || value.GreaterThan(maxPrice) || !value.Equal(value.Round(2)) {
 		return Price{}, ErrBookPriceInvalid
 	}
 	return Price{value: value}, nil

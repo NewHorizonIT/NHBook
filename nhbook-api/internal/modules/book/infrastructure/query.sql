@@ -316,10 +316,11 @@ DELETE FROM books WHERE id = $1;
 -- name: AdjustStock :one
 UPDATE books
 SET
-    stock = stock + $2,
+    stock = stock + sqlc.arg ('delta')::int,
     updated_at = now()
 WHERE
-    id = $1
+    id = sqlc.arg ('id')
+    AND stock + sqlc.arg ('delta')::int >= 0
 RETURNING
     *;
 

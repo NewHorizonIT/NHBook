@@ -17,7 +17,13 @@ func NewChangePriceUsecase(repo domain.IBookRepository) *ChangePriceUsecase {
 }
 
 func (uc *ChangePriceUsecase) Execute(ctx context.Context, id uuid.UUID, dto *application.ChangePriceDTO) (*application.BookResponseDTO, error) {
-	// 1. Check if book exists
+	// 1. Validate price
+	price, err := domain.NewPrice(dto.Price)
+	if err != nil {
+		return nil, err
+	}
+
+	// 2. Check if book exists
 	exists, err := uc.repo.Exists(ctx, id)
 	if err != nil {
 		return nil, err
@@ -26,12 +32,12 @@ func (uc *ChangePriceUsecase) Execute(ctx context.Context, id uuid.UUID, dto *ap
 		return nil, domain.ErrBookNotFound
 	}
 
-	// 2. Change price in repository
-	book, err := uc.repo.ChangePrice(ctx, id, dto.Price)
+	// 3. Change price in repository
+	book, err := uc.repo.ChangePrice(ctx, id, price.Value())
 	if err != nil {
 		return nil, err
 	}
 
-	// 3. Return response
+	// 4. Return response
 	return application.ToBookResponse(book), nil
 }

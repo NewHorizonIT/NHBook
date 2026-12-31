@@ -83,10 +83,13 @@ type GetPublishersDTO struct {
 // BOOK DTOs
 // ============================================================================
 
+// Do not put gt/gte tags on prices: the validator panics on decimal.Decimal.
+// "required" is only for Swagger; domain.NewPrice does the real check.
+
 type CreateBookDTO struct {
 	Title       string          `json:"title" validate:"required,min=1,max=255"`
 	Description *string         `json:"description" validate:"omitempty,max=5000"`
-	Price       decimal.Decimal `json:"price" validate:"required,gt=0"`
+	Price       decimal.Decimal `json:"price" validate:"required"`
 	Stock       int32           `json:"stock" validate:"gte=0"`
 	AuthorID    *uuid.UUID      `json:"author_id" validate:"omitempty,uuid"`
 	CategoryID  *uuid.UUID      `json:"category_id" validate:"omitempty,uuid"`
@@ -97,7 +100,7 @@ type CreateBookDTO struct {
 type UpdateBookDTO struct {
 	Title       *string          `json:"title" validate:"omitempty,min=1,max=255"`
 	Description *string          `json:"description" validate:"omitempty,max=5000"`
-	Price       *decimal.Decimal `json:"price" validate:"omitempty,gt=0"`
+	Price       *decimal.Decimal `json:"price"`
 	Stock       *int32           `json:"stock" validate:"omitempty,gte=0"`
 	AuthorID    *uuid.UUID       `json:"author_id" validate:"omitempty,uuid"`
 	CategoryID  *uuid.UUID       `json:"category_id" validate:"omitempty,uuid"`
@@ -128,7 +131,7 @@ type AdjustStockDTO struct {
 }
 
 type ChangePriceDTO struct {
-	Price decimal.Decimal `json:"price" validate:"required,gt=0"`
+	Price decimal.Decimal `json:"price" validate:"required"`
 }
 
 type SearchBooksDTO struct {

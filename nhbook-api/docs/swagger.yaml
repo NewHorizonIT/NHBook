@@ -7,10 +7,6 @@ definitions:
       password:
         minLength: 8
         type: string
-      role:
-        type: string
-      status:
-        type: string
       username:
         type: string
     required:

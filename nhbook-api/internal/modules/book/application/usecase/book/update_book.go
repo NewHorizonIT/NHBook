@@ -70,8 +70,8 @@ func (uc *UpdateBookUsecase) Execute(ctx context.Context, id uuid.UUID, dto *app
 		}
 	}
 
-	// 3. Update domain entity
-	if err := book.Update(domain.UpdateBookParams{
+	// 3. Validate the changes against the domain rules
+	params := domain.UpdateBookParams{
 		Title:       dto.Title,
 		Description: dto.Description,
 		Price:       dto.Price,
@@ -80,15 +80,17 @@ func (uc *UpdateBookUsecase) Execute(ctx context.Context, id uuid.UUID, dto *app
 		CategoryID:  dto.CategoryID,
 		PublisherID: dto.PublisherID,
 		CoverImage:  dto.CoverImage,
-	}); err != nil {
+	}
+	if err := book.Update(params); err != nil {
 		return nil, err
 	}
 
-	// 4. Save to repository
-	if err := uc.bookRepo.Update(ctx, book); err != nil {
+	// 4. Save only the changed fields
+	updated, err := uc.bookRepo.Update(ctx, id, params)
+	if err != nil {
 		return nil, err
 	}
 
 	// 5. Return response
-	return application.ToBookResponse(book), nil
+	return application.ToBookResponse(updated), nil
 }
