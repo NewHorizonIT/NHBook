@@ -30,6 +30,8 @@ make migrate-create module=order name=add_x   # new migration in that module
 make migrate-status
 make migrate-down                             # rolls back exactly one migration
 make sqlc-gen module=order                    # after editing query.sql or migrations
+make create-admin email=a@b.co username=admin # asks for the password; signup only creates CUSTOMER
+make seed                                     # sample books, safe to run again
 make swagger-gen                              # after changing routes, DTOs or handler annotations
 ```
 
@@ -43,7 +45,7 @@ TEST_DATABASE_URL="postgres://root:root@localhost:5433/nhbook_test?sslmode=disab
 
 Pass `GOOSE_DBSTRING` as a make argument, as above. Set before `make`, it is overridden by `.env` and the migration runs on the dev database.
 
-`goose`, `sqlc`, `swag` (v1.16.6), `air` and `golangci-lint` are separate installs. The `lint`, `tidy`, `seed` and `seed-build` Makefile targets do not work: the first two have no recipe and `cmd/seeding` does not exist.
+`goose`, `sqlc`, `swag` (v1.16.6), `air` and `golangci-lint` are separate installs. The `lint` and `tidy` Makefile targets do nothing: they have no recipe.
 
 ### Frontend (`nhbook-fe/`)
 

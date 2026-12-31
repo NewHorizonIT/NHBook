@@ -42,8 +42,11 @@ func (r *fakeUserRepo) GetUserByEmail(_ context.Context, email string) (*domain.
 }
 
 func newRouter() *gin.Engine {
+	return newRouterWith(&fakeUserRepo{users: map[string]*domain.User{}})
+}
+
+func newRouterWith(repo *fakeUserRepo) *gin.Engine {
 	gin.SetMode(gin.TestMode)
-	repo := &fakeUserRepo{users: map[string]*domain.User{}}
 	jwtConf := config.JWTConfig{Secret: testSecret, AccessExpirationMinutes: 15, RefreshExpirationMinutes: 10080}
 
 	router := gin.New()
@@ -121,4 +124,18 @@ func TestSignUpIgnoresRoleAndStatusFromRequest(t *testing.T) {
 	if claims := assertToken(t, "access", res.accessToken, auth.AccessToken, 15*time.Minute); claims.Role != "CUSTOMER" {
 		t.Errorf("token role = %s, want CUSTOMER", claims.Role)
 	}
+}
+
+func TestInactiveUserCannotLogin(t *testing.T) {
+	repo := &fakeUserRepo{users: map[string]*domain.User{}}
+	router := newRouterWith(repo)
+	post(t, router, "/auth/signup", `{"username":"an","email":"an@example.com","password":"password1"}`, http.StatusCreated)
+	repo.users["an@example.com"].Status = domain.StatusInactive
+
+	res := post(t, router, "/auth/login", `{"email":"an@example.com","password":"password1"}`, http.StatusForbidden)
+	if res.accessToken != "" || res.refreshToken != "" {
+		t.Error("inactive user got a token")
+	}
+	// A wrong password must not reveal that the account exists and is inactive.
+	post(t, router, "/auth/login", `{"email":"an@example.com","password":"password2"}`, http.StatusUnauthorized)
 }

@@ -138,6 +138,8 @@ func (h *AuthHandler) handleError(c *gin.Context, err error) {
 	switch err {
 	case domain.ErrUserNotFound, domain.ErrInvalidCredentials:
 		response.WriteErrorResponse(c, http.StatusUnauthorized, "Invalid credentials", nil)
+	case domain.ErrUserInactive:
+		response.WriteErrorResponse(c, http.StatusForbidden, err.Error(), nil)
 	case domain.ErrEmailIsRequired, domain.ErrInvalidEmailFormat:
 		response.WriteErrorResponse(c, http.StatusBadRequest, err.Error(), nil)
 	case domain.ErrUsernameAlreadyUsed:

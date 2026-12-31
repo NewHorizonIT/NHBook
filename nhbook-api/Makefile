@@ -1,4 +1,4 @@
-.PHONY: build run clean lint tidy air migrations-collect migrate-up migrate-down migrate-status migrate-create sqlc-gen seed seed-build swagger-gen help
+.PHONY: build run clean lint tidy air migrations-collect migrate-up migrate-down migrate-status migrate-create sqlc-gen create-admin seed seed-build swagger-gen help
 
 # VARIABLES APP
 OUTPUT_DIR := ./bin
@@ -29,6 +29,8 @@ help:
 	@echo "  lint       - Run code linting"
 	@echo "  tidy       - Tidy up Go modules"
 	@echo "  air        - Run the application with Air for live reloading"
+	@echo "  create-admin - Create an ADMIN user: make create-admin email=<email> username=<username>"
+	@echo "  seed       - Add sample books (safe to run again)"
 	@echo "  swagger-gen - Generate Swagger docs into ./docs"
 
 build:
@@ -78,14 +80,24 @@ endif
 	@echo "Generating SQLC code..."
 	sqlc generate -f ./internal/modules/$(module)/sqlc.yaml
 
+# Tạo tài khoản ADMIN; mật khẩu được hỏi khi chạy để không nằm trong lịch sử shell
+create-admin:
+ifndef email
+	$(error Email is required. Usage: make create-admin email=<email> username=<username>)
+endif
+ifndef username
+	$(error Username is required. Usage: make create-admin email=<email> username=<username>)
+endif
+	@$(GO_RUN) ./cmd/create-admin -email "$(email)" -username "$(username)"
+
 # Database seeding
 seed:
 	@echo "🌱 Seeding database..."
-	$(GO_RUN) ./cmd/seeding/seeding.go
+	$(GO_RUN) ./cmd/seeding
 
 seed-build:
 	@echo "Building seeding binary..."
-	$(GO_BUILD) -o $(OUTPUT_DIR)/seed ./cmd/seeding/seeding.go
+	$(GO_BUILD) -o $(OUTPUT_DIR)/seed ./cmd/seeding
 
 # Swagger generation
 swagger-gen:

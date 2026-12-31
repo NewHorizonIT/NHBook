@@ -11,6 +11,7 @@ var (
 	ErrUsernameAlreadyUsed = errors.New("Username is already used")
 	ErrInvalidStatus       = errors.New("Invalid status value")
 	ErrInvalidCredentials  = errors.New("Invalid credentials")
+	ErrUserInactive        = errors.New("Account is inactive")
 )
 
 // Error codes

@@ -40,7 +40,13 @@ func (uc *LoginUsecase) Execute(ctx context.Context, dto *application.LoginReque
 		return nil, domain.ErrInvalidCredentials
 	}
 
-	// Step 3: Generate Pair token
+	// Step 3: Reject inactive users, only after the password so strangers cannot probe accounts
+	if user.Status != domain.StatusActive {
+		log.Warn("Login: User is inactive", zap.String("user_id", user.GetID()))
+		return nil, domain.ErrUserInactive
+	}
+
+	// Step 4: Generate Pair token
 	accessToken, err := auth.GenerateJWT(auth.AccessToken, user.GetID(), user.Role.String(), uc.jwtConf.Secret, uc.jwtConf.AccessTTL())
 	if err != nil {
 		log.Error("Login: Failed to generate access token", zap.Error(err))
