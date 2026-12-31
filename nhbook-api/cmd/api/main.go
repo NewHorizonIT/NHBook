@@ -150,6 +150,8 @@ func newRouter(cnf *config.Config, log *logger.Logger, db *sql.DB) *gin.Engine {
 	// User requests middleware
 	apiGroup.Use(middlewares.RequestLogger(log.Request))
 
+	requireAuth := middlewares.RequireAuth(cnf.JWT)
+
 	// ========== Initialize Modules ==========
 	// Auth Module
 	auth := authModule.NewAuthModule(db, *cnf)
@@ -158,22 +160,22 @@ func newRouter(cnf *config.Config, log *logger.Logger, db *sql.DB) *gin.Engine {
 
 	// Book Module
 	book := bookModule.NewBookModule(db)
-	book.RegisterRoutes(apiGroup)
+	book.RegisterRoutes(apiGroup, requireAuth)
 	log.App.Info("Book module initialized successfully")
 
 	// Cart Module
 	cart := cartModule.NewCartModule(db)
-	cart.RegisterRoutes(apiGroup)
+	cart.RegisterRoutes(apiGroup, requireAuth)
 	log.App.Info("Cart module initialized successfully")
 
 	// Order Module
 	order := orderModule.NewOrderModule(db)
-	order.RegisterRoutes(apiGroup)
+	order.RegisterRoutes(apiGroup, requireAuth)
 	log.App.Info("Order module initialized successfully")
 
 	// Payment Module
 	payment := paymentModule.NewPaymentModule(db)
-	payment.RegisterRoutes(apiGroup)
+	payment.RegisterRoutes(apiGroup, requireAuth)
 	log.App.Info("Payment module initialized successfully")
 
 	return router

@@ -37,8 +37,8 @@ func NewPaymentModule(db *sql.DB) *PaymentModule {
 }
 
 // RegisterRoutes registers routes for payment module
-func (m *PaymentModule) RegisterRoutes(router *gin.RouterGroup) {
-	presentation.RegisterPaymentRoutes(router, m.handler)
+func (m *PaymentModule) RegisterRoutes(router *gin.RouterGroup, requireAuth gin.HandlerFunc) {
+	presentation.RegisterPaymentRoutes(router, m.handler, requireAuth)
 }
 
 // GetHandler returns handler instance

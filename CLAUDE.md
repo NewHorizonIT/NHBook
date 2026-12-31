@@ -75,7 +75,7 @@ Adding an operation therefore touches the query file, sqlc output, the domain in
 
 **Startup and shutdown.** A config, logger, database or Redis failure exits with code 1. On SIGINT/SIGTERM, `serve` waits up to 10 seconds for in-flight requests before the database and Redis close; a second signal force quits. Keep server code in `main.go`: the Makefile and `.air.toml` build that single file.
 
-**Auth.** `middlewares.AuthMiddleware` sets `user_id` and `user_role`, but it is not attached to any route. Cart handlers, order creation and order listing read `user_id` from the context, so they always return 401; everything else, including book writes, is public.
+**Auth.** `main.go` builds `middlewares.RequireAuth` and passes it to each module's `RegisterRoutes`; the module's router decides which routes use it. Cart, order and payment routes need a logged-in user, book writes also need `RequireRole(middlewares.RoleAdmin)`, and everything else is public. Handlers read the user with `middlewares.UserID(c)`. `TestRouteAccess` in `cmd/api` checks every registered route, so a new public route must be added to its list. The role comes from the access token, so a role change takes effect only when the token expires.
 
 **Errors are handled in two ways.** `auth` and `book` handlers have a local `handleError` that switches on domain sentinels and uses `pkg/response`; a new sentinel needs a case there or it becomes a 500. `cart`, `order` and `payment` use `middlewares.HandleError`, which only recognises `*errs.DomainError`; their plain sentinel errors (such as `ErrOrderNotFound`) currently become 500s.
 

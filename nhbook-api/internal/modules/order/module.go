@@ -39,8 +39,8 @@ func NewOrderModule(db *sql.DB) *OrderModule {
 }
 
 // RegisterRoutes registers routes for order module
-func (m *OrderModule) RegisterRoutes(router *gin.RouterGroup) {
-	presentation.RegisterOrderRoutes(router, m.handler)
+func (m *OrderModule) RegisterRoutes(router *gin.RouterGroup, requireAuth gin.HandlerFunc) {
+	presentation.RegisterOrderRoutes(router, m.handler, requireAuth)
 }
 
 // GetHandler returns handler instance

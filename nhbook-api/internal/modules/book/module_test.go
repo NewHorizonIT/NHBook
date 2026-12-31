@@ -9,11 +9,18 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/book"
+	"github.com/NewHorizonIT/nhbook-api/internal/shared/config"
+	"github.com/NewHorizonIT/nhbook-api/internal/shared/middlewares"
+	"github.com/NewHorizonIT/nhbook-api/pkg/auth"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	_ "github.com/lib/pq"
 )
+
+const testSecret = "test-secret"
 
 // These tests need a migrated Postgres database, e.g.
 // TEST_DATABASE_URL="postgres://root:root@localhost:5433/nhbook_test?sslmode=disable"
@@ -31,7 +38,7 @@ func newRouter(t *testing.T) *gin.Engine {
 
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
-	book.NewBookModule(db).RegisterRoutes(router.Group("/"))
+	book.NewBookModule(db).RegisterRoutes(router.Group("/"), middlewares.RequireAuth(config.JWTConfig{Secret: testSecret}))
 	return router
 }
 
@@ -44,8 +51,14 @@ type bookBody struct {
 
 func call(t *testing.T, router http.Handler, method, path, body string) (int, bookBody) {
 	t.Helper()
+	token, err := auth.GenerateJWT(auth.AccessToken, uuid.NewString(), middlewares.RoleAdmin, testSecret, time.Minute)
+	if err != nil {
+		t.Error(err)
+	}
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+token)
 	rec := httptest.NewRecorder()
-	router.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
+	router.ServeHTTP(rec, req)
 
 	var res struct {
 		Data bookBody `json:"data"`

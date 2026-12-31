@@ -5,6 +5,7 @@ type ErrorCode string
 const (
 	// Error codes
 	CodeUnauthorized      ErrorCode = "UNAUTHORIZED"
+	CodeForbidden         ErrorCode = "FORBIDDEN"
 	CodeInvalidInput      ErrorCode = "INVALID_INPUT"
 	CodeValidationError   ErrorCode = "VALIDATION_ERROR"
 	CodeInternalServer    ErrorCode = "INTERNAL_SERVER_ERROR"

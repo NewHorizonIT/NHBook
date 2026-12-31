@@ -48,20 +48,10 @@ func NewCartHandler(
 // @Router       /cart [get]
 // @Security     BearerAuth
 func (h *CartHandler) GetCart(c *gin.Context) {
-	// Get user ID from context (set by auth middleware)
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	ctx := c.Request.Context()
-	result, err := h.getCartUsecase.Execute(ctx, userID.(string))
+	result, err := h.getCartUsecase.Execute(ctx, userID)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return
@@ -86,17 +76,7 @@ func (h *CartHandler) GetCart(c *gin.Context) {
 func (h *CartHandler) AddToCart(c *gin.Context) {
 	var req application.AddToCartDTO
 
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Bind JSON
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -121,7 +101,7 @@ func (h *CartHandler) AddToCart(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	result, err := h.addToCartUsecase.Execute(ctx, userID.(string), &req)
+	result, err := h.addToCartUsecase.Execute(ctx, userID, &req)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return
@@ -146,17 +126,7 @@ func (h *CartHandler) AddToCart(c *gin.Context) {
 func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 	bookID := c.Param("book_id")
 
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Parse book ID
 	parsedBookID, err := uuid.Parse(bookID)
@@ -171,7 +141,7 @@ func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	err = h.removeFromCartUsecase.Execute(ctx, userID.(string), parsedBookID)
+	err = h.removeFromCartUsecase.Execute(ctx, userID, parsedBookID)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return
@@ -193,17 +163,7 @@ func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 	var req application.UpdateCartItemDTO
 
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Bind JSON
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -228,7 +188,7 @@ func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	result, err := h.updateCartItemUsecase.Execute(ctx, userID.(string), &req)
+	result, err := h.updateCartItemUsecase.Execute(ctx, userID, &req)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return
@@ -250,20 +210,10 @@ func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 // @Router       /cart [delete]
 // @Security     BearerAuth
 func (h *CartHandler) ClearCart(c *gin.Context) {
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	ctx := c.Request.Context()
-	err := h.clearCartUsecase.Execute(ctx, userID.(string))
+	err := h.clearCartUsecase.Execute(ctx, userID)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return

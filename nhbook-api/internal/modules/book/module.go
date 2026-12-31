@@ -93,8 +93,8 @@ toggleActiveUsecase,
 }
 
 // RegisterRoutes đăng ký routes cho module
-func (m *BookModule) RegisterRoutes(router *gin.RouterGroup) {
-	presentation.RegisterBookRoutes(router, m.handler)
+func (m *BookModule) RegisterRoutes(router *gin.RouterGroup, requireAuth gin.HandlerFunc) {
+	presentation.RegisterBookRoutes(router, m.handler, requireAuth)
 }
 
 // GetHandler trả về handler instance (nếu cần dùng ở nơi khác)

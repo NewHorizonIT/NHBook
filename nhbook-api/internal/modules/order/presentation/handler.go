@@ -6,7 +6,6 @@ import (
 	_ "github.com/NewHorizonIT/nhbook-api/internal/modules/order/application"
 	usecase "github.com/NewHorizonIT/nhbook-api/internal/modules/order/application/usecase"
 	"github.com/NewHorizonIT/nhbook-api/internal/shared/middlewares"
-	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/gin-gonic/gin"
 	validatorpkg "github.com/go-playground/validator/v10"
 )
@@ -44,20 +43,10 @@ func NewOrderHandler(
 // @Router       /orders [post]
 // @Security     BearerAuth
 func (h *OrderHandler) CreateOrderFromCart(c *gin.Context) {
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	ctx := c.Request.Context()
-	result, err := h.createOrderUsecase.Execute(ctx, userID.(string))
+	result, err := h.createOrderUsecase.Execute(ctx, userID)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return
@@ -107,17 +96,7 @@ func (h *OrderHandler) GetOrder(c *gin.Context) {
 // @Router       /orders [get]
 // @Security     BearerAuth
 func (h *OrderHandler) ListOrders(c *gin.Context) {
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Get pagination params
 	page := 1
@@ -128,7 +107,7 @@ func (h *OrderHandler) ListOrders(c *gin.Context) {
 	}{&page, &limit})
 
 	ctx := c.Request.Context()
-	result, err := h.listOrdersUsecase.Execute(ctx, userID.(string), page, limit)
+	result, err := h.listOrdersUsecase.Execute(ctx, userID, page, limit)
 	if err != nil {
 		middlewares.HandleError(c, err)
 		return
