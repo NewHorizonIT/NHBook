@@ -12,6 +12,7 @@
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization
+// @description Enter "Bearer " followed by the access token from login
 
 package main
 

@@ -46,6 +46,8 @@ func NewOrderHandler(
 // @Accept       json
 // @Produce      json
 // @Success      201 {object} application.CreateOrderResponseDTO
+// @Failure      401 "Missing or invalid access token"
+// @Failure      501 "Not available yet"
 // @Router       /orders [post]
 // @Security     BearerAuth
 func (h *OrderHandler) CreateOrderFromCart(c *gin.Context) {
@@ -72,6 +74,9 @@ func (h *OrderHandler) CreateOrderFromCart(c *gin.Context) {
 // @Produce      json
 // @Param        order_id path string true "Order ID"
 // @Success      200 {object} application.OrderDTO
+// @Failure      400 "Invalid order ID"
+// @Failure      401 "Missing or invalid access token"
+// @Failure      404 "Order not found, or it belongs to another user"
 // @Router       /orders/{order_id} [get]
 // @Security     BearerAuth
 func (h *OrderHandler) GetOrder(c *gin.Context) {
@@ -103,6 +108,7 @@ func (h *OrderHandler) GetOrder(c *gin.Context) {
 // @Param        page query int false "Page number" default(1)
 // @Param        limit query int false "Items per page" default(10)
 // @Success      200 {object} application.ListOrdersDTO
+// @Failure      401 "Missing or invalid access token"
 // @Router       /orders [get]
 // @Security     BearerAuth
 func (h *OrderHandler) ListOrders(c *gin.Context) {
@@ -137,6 +143,10 @@ func (h *OrderHandler) ListOrders(c *gin.Context) {
 // @Produce      json
 // @Param        order_id path string true "Order ID"
 // @Success      204
+// @Failure      400 "Invalid order ID"
+// @Failure      401 "Missing or invalid access token"
+// @Failure      404 "Order not found, or it belongs to another user"
+// @Failure      409 "Order is already shipped"
 // @Router       /orders/{order_id} [delete]
 // @Security     BearerAuth
 func (h *OrderHandler) CancelOrder(c *gin.Context) {

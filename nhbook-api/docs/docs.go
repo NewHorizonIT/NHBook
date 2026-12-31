@@ -49,6 +49,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.LoginResponseDTO"
                         }
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    },
+                    "403": {
+                        "description": "Account is inactive"
                     }
                 }
             }
@@ -156,6 +162,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Create a new book",
                 "consumes": [
                     "application/json"
@@ -191,6 +202,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Related entity not found",
                         "schema": {
@@ -208,6 +231,11 @@ const docTemplate = `{
         },
         "/books/authors": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Create a new author",
                 "consumes": [
                     "application/json"
@@ -239,6 +267,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Validation failed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -302,6 +342,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Update author by ID",
                 "consumes": [
                     "application/json"
@@ -344,6 +389,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Author not found",
                         "schema": {
@@ -359,6 +416,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Delete author by ID",
                 "consumes": [
                     "application/json"
@@ -385,6 +447,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Invalid ID",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -455,6 +529,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Create a new category",
                 "consumes": [
                     "application/json"
@@ -486,6 +565,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Validation failed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -549,6 +640,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Update category by ID",
                 "consumes": [
                     "application/json"
@@ -591,6 +687,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Category not found",
                         "schema": {
@@ -606,6 +714,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Delete category by ID",
                 "consumes": [
                     "application/json"
@@ -632,6 +745,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Invalid ID",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -702,6 +827,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Create a new publisher",
                 "consumes": [
                     "application/json"
@@ -733,6 +863,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Validation failed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -796,6 +938,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Update publisher by ID",
                 "consumes": [
                     "application/json"
@@ -838,6 +985,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Publisher not found",
                         "schema": {
@@ -853,6 +1012,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Delete publisher by ID",
                 "consumes": [
                     "application/json"
@@ -879,6 +1043,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Invalid ID",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -1006,6 +1182,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Update book by ID",
                 "consumes": [
                     "application/json"
@@ -1048,6 +1229,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Book not found",
                         "schema": {
@@ -1063,6 +1256,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Delete book by ID",
                 "consumes": [
                     "application/json"
@@ -1093,6 +1291,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Book not found",
                         "schema": {
@@ -1110,6 +1320,11 @@ const docTemplate = `{
         },
         "/books/{id}/adjust-stock": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Adjust book stock (increase or decrease)",
                 "consumes": [
                     "application/json"
@@ -1152,6 +1367,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Book not found",
                         "schema": {
@@ -1169,6 +1396,11 @@ const docTemplate = `{
         },
         "/books/{id}/change-price": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Change book price",
                 "consumes": [
                     "application/json"
@@ -1211,6 +1443,18 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
                     },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
                     "404": {
                         "description": "Book not found",
                         "schema": {
@@ -1228,6 +1472,11 @@ const docTemplate = `{
         },
         "/books/{id}/toggle-active": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Toggle book active/inactive status",
                 "consumes": [
                     "application/json"
@@ -1257,6 +1506,18 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Invalid ID",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Not an admin",
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse"
                         }
@@ -1300,6 +1561,9 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO"
                         }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
                     }
                 }
             },
@@ -1323,6 +1587,9 @@ const docTemplate = `{
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
                     }
                 }
             }
@@ -1362,6 +1629,15 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO"
                         }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "404": {
+                        "description": "Item not found in cart"
                     }
                 }
             },
@@ -1399,6 +1675,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.AddToCartResponseDTO"
                         }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
                     }
                 }
             }
@@ -1433,6 +1715,12 @@ const docTemplate = `{
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Invalid book ID"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
                     }
                 }
             }
@@ -1477,6 +1765,9 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.ListOrdersDTO"
                         }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
                     }
                 }
             },
@@ -1503,6 +1794,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.CreateOrderResponseDTO"
                         }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "501": {
+                        "description": "Not available yet"
                     }
                 }
             }
@@ -1540,6 +1837,15 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderDTO"
                         }
+                    },
+                    "400": {
+                        "description": "Invalid order ID"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "404": {
+                        "description": "Order not found, or it belongs to another user"
                     }
                 }
             },
@@ -1572,6 +1878,18 @@ const docTemplate = `{
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Invalid order ID"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "404": {
+                        "description": "Order not found, or it belongs to another user"
+                    },
+                    "409": {
+                        "description": "Order is already shipped"
                     }
                 }
             }
@@ -1611,6 +1929,15 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.CreatePaymentResponseDTO"
                         }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "501": {
+                        "description": "Not available yet"
                     }
                 }
             }
@@ -1650,6 +1977,15 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO"
                         }
+                    },
+                    "400": {
+                        "description": "Invalid request"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "501": {
+                        "description": "Not available yet"
                     }
                 }
             }
@@ -1687,6 +2023,9 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO"
                         }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
                     }
                 }
             }
@@ -2414,6 +2753,7 @@ const docTemplate = `{
     },
     "securityDefinitions": {
         "BearerAuth": {
+            "description": "Enter \"Bearer \" followed by the access token from login",
             "type": "apiKey",
             "name": "Authorization",
             "in": "header"

@@ -47,6 +47,7 @@ func NewCartHandler(
 // @Accept       json
 // @Produce      json
 // @Success      200 {object} application.CartDTO
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart [get]
 // @Security     BearerAuth
 func (h *CartHandler) GetCart(c *gin.Context) {
@@ -73,6 +74,8 @@ func (h *CartHandler) GetCart(c *gin.Context) {
 // @Produce      json
 // @Param        request body application.AddToCartDTO true "Item to add"
 // @Success      201 {object} application.AddToCartResponseDTO
+// @Failure      400 "Invalid request"
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart/items [post]
 // @Security     BearerAuth
 func (h *CartHandler) AddToCart(c *gin.Context) {
@@ -123,6 +126,8 @@ func (h *CartHandler) AddToCart(c *gin.Context) {
 // @Produce      json
 // @Param        book_id path string true "Book ID"
 // @Success      204
+// @Failure      400 "Invalid book ID"
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart/items/{book_id} [delete]
 // @Security     BearerAuth
 func (h *CartHandler) RemoveFromCart(c *gin.Context) {
@@ -160,6 +165,9 @@ func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 // @Produce      json
 // @Param        request body application.UpdateCartItemDTO true "Item quantity to update"
 // @Success      200 {object} application.CartDTO
+// @Failure      400 "Invalid request"
+// @Failure      401 "Missing or invalid access token"
+// @Failure      404 "Item not found in cart"
 // @Router       /cart/items [put]
 // @Security     BearerAuth
 func (h *CartHandler) UpdateCartItem(c *gin.Context) {
@@ -209,6 +217,7 @@ func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Success      204
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart [delete]
 // @Security     BearerAuth
 func (h *CartHandler) ClearCart(c *gin.Context) {

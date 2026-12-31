@@ -506,6 +506,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_auth_application.LoginResponseDTO'
+        "401":
+          description: Invalid credentials
+        "403":
+          description: Account is inactive
       summary: User login
       tags:
       - auth
@@ -599,6 +603,14 @@ paths:
           description: Validation failed
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Related entity not found
           schema:
@@ -607,6 +619,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create a new book
       tags:
       - books
@@ -630,6 +644,14 @@ paths:
           description: Invalid ID
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Book not found
           schema:
@@ -638,6 +660,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete book
       tags:
       - books
@@ -700,6 +724,14 @@ paths:
           description: Invalid request
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Book not found
           schema:
@@ -708,6 +740,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update book
       tags:
       - books
@@ -739,6 +773,14 @@ paths:
           description: Invalid request
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Book not found
           schema:
@@ -747,6 +789,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Adjust book stock
       tags:
       - books
@@ -778,6 +822,14 @@ paths:
           description: Invalid request
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Book not found
           schema:
@@ -786,6 +838,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Change book price
       tags:
       - books
@@ -811,6 +865,14 @@ paths:
           description: Invalid ID
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Book not found
           schema:
@@ -819,6 +881,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Toggle book active status
       tags:
       - books
@@ -845,10 +909,20 @@ paths:
           description: Validation failed
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "500":
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create a new author
       tags:
       - authors
@@ -872,6 +946,14 @@ paths:
           description: Invalid ID
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Author not found
           schema:
@@ -880,6 +962,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete author
       tags:
       - authors
@@ -942,6 +1026,14 @@ paths:
           description: Invalid request
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Author not found
           schema:
@@ -950,6 +1042,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update author
       tags:
       - authors
@@ -1009,10 +1103,20 @@ paths:
           description: Validation failed
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "500":
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create a new category
       tags:
       - categories
@@ -1036,6 +1140,14 @@ paths:
           description: Invalid ID
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Category not found
           schema:
@@ -1044,6 +1156,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete category
       tags:
       - categories
@@ -1106,6 +1220,14 @@ paths:
           description: Invalid request
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Category not found
           schema:
@@ -1114,6 +1236,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update category
       tags:
       - categories
@@ -1173,10 +1297,20 @@ paths:
           description: Validation failed
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "500":
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create a new publisher
       tags:
       - publishers
@@ -1200,6 +1334,14 @@ paths:
           description: Invalid ID
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Publisher not found
           schema:
@@ -1208,6 +1350,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete publisher
       tags:
       - publishers
@@ -1270,6 +1414,14 @@ paths:
           description: Invalid request
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "401":
+          description: Missing or invalid access token
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+        "403":
+          description: Not an admin
+          schema:
+            $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
         "404":
           description: Publisher not found
           schema:
@@ -1278,6 +1430,8 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_pkg_response.ErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update publisher
       tags:
       - publishers
@@ -1330,6 +1484,8 @@ paths:
       responses:
         "204":
           description: No Content
+        "401":
+          description: Missing or invalid access token
       security:
       - BearerAuth: []
       summary: Clear cart
@@ -1346,6 +1502,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO'
+        "401":
+          description: Missing or invalid access token
       security:
       - BearerAuth: []
       summary: Get user's cart
@@ -1370,6 +1528,10 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.AddToCartResponseDTO'
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid access token
       security:
       - BearerAuth: []
       summary: Add item to cart
@@ -1393,6 +1555,12 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_cart_application.CartDTO'
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid access token
+        "404":
+          description: Item not found in cart
       security:
       - BearerAuth: []
       summary: Update item quantity in cart
@@ -1414,6 +1582,10 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          description: Invalid book ID
+        "401":
+          description: Missing or invalid access token
       security:
       - BearerAuth: []
       summary: Remove item from cart
@@ -1442,6 +1614,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.ListOrdersDTO'
+        "401":
+          description: Missing or invalid access token
       security:
       - BearerAuth: []
       summary: List user's orders
@@ -1458,6 +1632,10 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.CreateOrderResponseDTO'
+        "401":
+          description: Missing or invalid access token
+        "501":
+          description: Not available yet
       security:
       - BearerAuth: []
       summary: Create order from cart
@@ -1479,6 +1657,14 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          description: Invalid order ID
+        "401":
+          description: Missing or invalid access token
+        "404":
+          description: Order not found, or it belongs to another user
+        "409":
+          description: Order is already shipped
       security:
       - BearerAuth: []
       summary: Cancel order
@@ -1501,6 +1687,12 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_order_application.OrderDTO'
+        "400":
+          description: Invalid order ID
+        "401":
+          description: Missing or invalid access token
+        "404":
+          description: Order not found, or it belongs to another user
       security:
       - BearerAuth: []
       summary: Get order details
@@ -1525,6 +1717,12 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.CreatePaymentResponseDTO'
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid access token
+        "501":
+          description: Not available yet
       security:
       - BearerAuth: []
       summary: Create payment for order
@@ -1548,6 +1746,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO'
+        "401":
+          description: Missing or invalid access token
       security:
       - BearerAuth: []
       summary: Get payment status
@@ -1572,6 +1772,12 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/github_com_NewHorizonIT_nhbook-api_internal_modules_payment_application.PaymentStatusDTO'
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid access token
+        "501":
+          description: Not available yet
       security:
       - BearerAuth: []
       summary: Process payment
@@ -1579,6 +1785,7 @@ paths:
       - payments
 securityDefinitions:
   BearerAuth:
+    description: Enter "Bearer " followed by the access token from login
     in: header
     name: Authorization
     type: apiKey
