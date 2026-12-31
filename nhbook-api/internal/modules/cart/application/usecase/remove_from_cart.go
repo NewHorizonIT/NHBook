@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/domain"
 	"github.com/google/uuid"
@@ -25,6 +26,9 @@ func (uc *RemoveFromCartUsecase) Execute(ctx context.Context, userID string, boo
 
 	// Get cart
 	cart, err := uc.repo.GetCart(ctx, parsedUserID)
+	if errors.Is(err, domain.ErrCartNotFound) {
+		return nil // Nothing to remove
+	}
 	if err != nil {
 		return err
 	}

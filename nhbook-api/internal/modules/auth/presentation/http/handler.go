@@ -91,6 +91,8 @@ func (h *AuthHandler) SignUp(c *gin.Context) {
 // @Produce      json
 // @Param        request body application.LoginRequestDTO true "Login credentials"
 // @Success      200 {object} application.LoginResponseDTO
+// @Failure      401 "Invalid credentials"
+// @Failure      403 "Account is inactive"
 // @Router       /auth/login [post]
 func (h *AuthHandler) Login(c *gin.Context) {
 	ctx := c.Request.Context()
@@ -138,6 +140,8 @@ func (h *AuthHandler) handleError(c *gin.Context, err error) {
 	switch err {
 	case domain.ErrUserNotFound, domain.ErrInvalidCredentials:
 		response.WriteErrorResponse(c, http.StatusUnauthorized, "Invalid credentials", nil)
+	case domain.ErrUserInactive:
+		response.WriteErrorResponse(c, http.StatusForbidden, "Account is inactive", nil)
 	case domain.ErrEmailIsRequired, domain.ErrInvalidEmailFormat:
 		response.WriteErrorResponse(c, http.StatusBadRequest, err.Error(), nil)
 	case domain.ErrUsernameAlreadyUsed:

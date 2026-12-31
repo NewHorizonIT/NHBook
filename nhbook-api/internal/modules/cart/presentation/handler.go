@@ -1,10 +1,12 @@
 package presentation
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/application"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/application/usecase"
+	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/domain"
 	"github.com/NewHorizonIT/nhbook-api/internal/shared/middlewares"
 	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/gin-gonic/gin"
@@ -45,25 +47,16 @@ func NewCartHandler(
 // @Accept       json
 // @Produce      json
 // @Success      200 {object} application.CartDTO
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart [get]
 // @Security     BearerAuth
 func (h *CartHandler) GetCart(c *gin.Context) {
-	// Get user ID from context (set by auth middleware)
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	ctx := c.Request.Context()
-	result, err := h.getCartUsecase.Execute(ctx, userID.(string))
+	result, err := h.getCartUsecase.Execute(ctx, userID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -81,22 +74,14 @@ func (h *CartHandler) GetCart(c *gin.Context) {
 // @Produce      json
 // @Param        request body application.AddToCartDTO true "Item to add"
 // @Success      201 {object} application.AddToCartResponseDTO
+// @Failure      400 "Invalid request"
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart/items [post]
 // @Security     BearerAuth
 func (h *CartHandler) AddToCart(c *gin.Context) {
 	var req application.AddToCartDTO
 
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Bind JSON
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -121,9 +106,9 @@ func (h *CartHandler) AddToCart(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	result, err := h.addToCartUsecase.Execute(ctx, userID.(string), &req)
+	result, err := h.addToCartUsecase.Execute(ctx, userID, &req)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -141,22 +126,14 @@ func (h *CartHandler) AddToCart(c *gin.Context) {
 // @Produce      json
 // @Param        book_id path string true "Book ID"
 // @Success      204
+// @Failure      400 "Invalid book ID"
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart/items/{book_id} [delete]
 // @Security     BearerAuth
 func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 	bookID := c.Param("book_id")
 
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Parse book ID
 	parsedBookID, err := uuid.Parse(bookID)
@@ -171,9 +148,9 @@ func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	err = h.removeFromCartUsecase.Execute(ctx, userID.(string), parsedBookID)
+	err = h.removeFromCartUsecase.Execute(ctx, userID, parsedBookID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -188,22 +165,15 @@ func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 // @Produce      json
 // @Param        request body application.UpdateCartItemDTO true "Item quantity to update"
 // @Success      200 {object} application.CartDTO
+// @Failure      400 "Invalid request"
+// @Failure      401 "Missing or invalid access token"
+// @Failure      404 "Item not found in cart"
 // @Router       /cart/items [put]
 // @Security     BearerAuth
 func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 	var req application.UpdateCartItemDTO
 
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	// Bind JSON
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -228,9 +198,9 @@ func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-	result, err := h.updateCartItemUsecase.Execute(ctx, userID.(string), &req)
+	result, err := h.updateCartItemUsecase.Execute(ctx, userID, &req)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -247,27 +217,29 @@ func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 // @Accept       json
 // @Produce      json
 // @Success      204
+// @Failure      401 "Missing or invalid access token"
 // @Router       /cart [delete]
 // @Security     BearerAuth
 func (h *CartHandler) ClearCart(c *gin.Context) {
-	// Get user ID from context
-	userID, exists := c.Get("user_id")
-	if !exists {
-		domainErr := errs.NewDomainError(
-			errs.CodeUnauthorized,
-			"User ID not found in context",
-			http.StatusUnauthorized,
-		)
-		middlewares.HandleError(c, domainErr)
-		return
-	}
+	userID := middlewares.UserID(c)
 
 	ctx := c.Request.Context()
-	err := h.clearCartUsecase.Execute(ctx, userID.(string))
+	err := h.clearCartUsecase.Execute(ctx, userID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
 	c.JSON(http.StatusNoContent, nil)
+}
+
+// handleError maps the module's domain errors to HTTP responses.
+func (h *CartHandler) handleError(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, domain.ErrCartNotFound), errors.Is(err, domain.ErrItemNotFound):
+		err = errs.NewDomainError(errs.CodeNotFound, "Item not found in cart", http.StatusNotFound)
+	case errors.Is(err, domain.ErrInvalidQuantity):
+		err = errs.NewDomainError(errs.CodeInvalidInput, err.Error(), http.StatusBadRequest)
+	}
+	middlewares.HandleError(c, err)
 }

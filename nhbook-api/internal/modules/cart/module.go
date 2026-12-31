@@ -41,8 +41,8 @@ func NewCartModule(db *sql.DB) *CartModule {
 }
 
 // RegisterRoutes registers routes for cart module
-func (m *CartModule) RegisterRoutes(router *gin.RouterGroup) {
-	presentation.RegisterCartRoutes(router, m.handler)
+func (m *CartModule) RegisterRoutes(router *gin.RouterGroup, requireAuth gin.HandlerFunc) {
+	presentation.RegisterCartRoutes(router, m.handler, requireAuth)
 }
 
 // GetHandler returns handler instance (if needed elsewhere)

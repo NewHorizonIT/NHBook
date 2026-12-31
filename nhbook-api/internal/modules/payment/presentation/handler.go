@@ -39,6 +39,9 @@ func NewPaymentHandler(
 // @Produce      json
 // @Param        request body application.CreatePaymentDTO true "Payment creation data"
 // @Success      201 {object} application.CreatePaymentResponseDTO
+// @Failure      400 "Invalid request"
+// @Failure      401 "Missing or invalid access token"
+// @Failure      501 "Not available yet"
 // @Router       /payments [post]
 // @Security     BearerAuth
 func (h *PaymentHandler) CreatePayment(c *gin.Context) {
@@ -87,6 +90,9 @@ func (h *PaymentHandler) CreatePayment(c *gin.Context) {
 // @Produce      json
 // @Param        request body application.ProcessPaymentDTO true "Payment ID to process"
 // @Success      200 {object} application.PaymentStatusDTO
+// @Failure      400 "Invalid request"
+// @Failure      401 "Missing or invalid access token"
+// @Failure      501 "Not available yet"
 // @Router       /payments/process [post]
 // @Security     BearerAuth
 func (h *PaymentHandler) ProcessPayment(c *gin.Context) {
@@ -135,6 +141,7 @@ func (h *PaymentHandler) ProcessPayment(c *gin.Context) {
 // @Produce      json
 // @Param        payment_id path string true "Payment ID"
 // @Success      200 {object} application.PaymentStatusDTO
+// @Failure      401 "Missing or invalid access token"
 // @Router       /payments/{payment_id} [get]
 // @Security     BearerAuth
 func (h *PaymentHandler) GetPaymentStatus(c *gin.Context) {

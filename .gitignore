@@ -13,6 +13,7 @@
 /docs/README.md
 /docs/PLAN.md
 /docs/tasks/
+/docs/log-working.md
 
 # ===== nhbook-api (Go) =====
 /nhbook-api/configs/config.yaml

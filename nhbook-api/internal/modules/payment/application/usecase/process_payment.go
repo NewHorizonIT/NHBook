@@ -5,6 +5,7 @@ import (
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/payment/application"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/payment/domain"
+	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/google/uuid"
 )
 
@@ -32,6 +33,10 @@ func (uc *ProcessPaymentUsecase) Execute(
 	ctx context.Context,
 	dto *application.ProcessPaymentDTO,
 ) (*application.PaymentStatusDTO, error) {
+	if uc.gateway == nil {
+		return nil, errs.NotImplemented()
+	}
+
 	// Parse payment ID
 	paymentID, err := uuid.Parse(dto.PaymentID)
 	if err != nil {

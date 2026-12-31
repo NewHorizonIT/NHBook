@@ -116,8 +116,11 @@ toggleActiveUsecase *bookuc.ToggleActiveUsecase,
 // @Param        request body application.CreateAuthorDTO true "Author creation data"
 // @Success      201 {object} application.AuthorResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Validation failed"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/authors [post]
+// @Security     BearerAuth
 func (h *BookHandler) CreateAuthor(c *gin.Context) {
 	var req application.CreateAuthorDTO
 
@@ -182,8 +185,11 @@ func (h *BookHandler) GetAuthor(c *gin.Context) {
 // @Success      200 {object} application.AuthorResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid request"
 // @Failure      404 {object} response.ErrorResponse "Author not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/authors/{id} [put]
+// @Security     BearerAuth
 func (h *BookHandler) UpdateAuthor(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -223,8 +229,11 @@ func (h *BookHandler) UpdateAuthor(c *gin.Context) {
 // @Success      204
 // @Failure      400 {object} response.ErrorResponse "Invalid ID"
 // @Failure      404 {object} response.ErrorResponse "Author not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/authors/{id} [delete]
+// @Security     BearerAuth
 func (h *BookHandler) DeleteAuthor(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -255,8 +264,11 @@ func (h *BookHandler) DeleteAuthor(c *gin.Context) {
 // @Param        request body application.CreateCategoryDTO true "Category creation data"
 // @Success      201 {object} application.CategoryResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Validation failed"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/categories [post]
+// @Security     BearerAuth
 func (h *BookHandler) CreateCategory(c *gin.Context) {
 	var req application.CreateCategoryDTO
 
@@ -358,8 +370,11 @@ func (h *BookHandler) GetCategory(c *gin.Context) {
 // @Success      200 {object} application.CategoryResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid request"
 // @Failure      404 {object} response.ErrorResponse "Category not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/categories/{id} [put]
+// @Security     BearerAuth
 func (h *BookHandler) UpdateCategory(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -399,8 +414,11 @@ func (h *BookHandler) UpdateCategory(c *gin.Context) {
 // @Success      204
 // @Failure      400 {object} response.ErrorResponse "Invalid ID"
 // @Failure      404 {object} response.ErrorResponse "Category not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/categories/{id} [delete]
+// @Security     BearerAuth
 func (h *BookHandler) DeleteCategory(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -431,8 +449,11 @@ func (h *BookHandler) DeleteCategory(c *gin.Context) {
 // @Param        request body application.CreatePublisherDTO true "Publisher creation data"
 // @Success      201 {object} application.PublisherResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Validation failed"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/publishers [post]
+// @Security     BearerAuth
 func (h *BookHandler) CreatePublisher(c *gin.Context) {
 	var req application.CreatePublisherDTO
 
@@ -534,8 +555,11 @@ func (h *BookHandler) GetPublisher(c *gin.Context) {
 // @Success      200 {object} application.PublisherResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid request"
 // @Failure      404 {object} response.ErrorResponse "Publisher not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/publishers/{id} [put]
+// @Security     BearerAuth
 func (h *BookHandler) UpdatePublisher(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -575,8 +599,11 @@ func (h *BookHandler) UpdatePublisher(c *gin.Context) {
 // @Success      204
 // @Failure      400 {object} response.ErrorResponse "Invalid ID"
 // @Failure      404 {object} response.ErrorResponse "Publisher not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/publishers/{id} [delete]
+// @Security     BearerAuth
 func (h *BookHandler) DeletePublisher(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -608,8 +635,11 @@ func (h *BookHandler) DeletePublisher(c *gin.Context) {
 // @Success      201 {object} application.BookResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Validation failed"
 // @Failure      404 {object} response.ErrorResponse "Related entity not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books [post]
+// @Security     BearerAuth
 func (h *BookHandler) CreateBook(c *gin.Context) {
 	var req application.CreateBookDTO
 
@@ -714,8 +744,11 @@ func (h *BookHandler) GetBooks(c *gin.Context) {
 // @Success      200 {object} application.BookResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid request"
 // @Failure      404 {object} response.ErrorResponse "Book not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/{id} [put]
+// @Security     BearerAuth
 func (h *BookHandler) UpdateBook(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -755,8 +788,11 @@ func (h *BookHandler) UpdateBook(c *gin.Context) {
 // @Success      204
 // @Failure      400 {object} response.ErrorResponse "Invalid ID"
 // @Failure      404 {object} response.ErrorResponse "Book not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/{id} [delete]
+// @Security     BearerAuth
 func (h *BookHandler) DeleteBook(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -823,8 +859,11 @@ func (h *BookHandler) SearchBooks(c *gin.Context) {
 // @Success      200 {object} application.BookResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid request"
 // @Failure      404 {object} response.ErrorResponse "Book not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/{id}/adjust-stock [patch]
+// @Security     BearerAuth
 func (h *BookHandler) AdjustStock(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -865,8 +904,11 @@ func (h *BookHandler) AdjustStock(c *gin.Context) {
 // @Success      200 {object} application.BookResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid request"
 // @Failure      404 {object} response.ErrorResponse "Book not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/{id}/change-price [patch]
+// @Security     BearerAuth
 func (h *BookHandler) ChangePrice(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -906,8 +948,11 @@ func (h *BookHandler) ChangePrice(c *gin.Context) {
 // @Success      200 {object} application.BookResponseDTO
 // @Failure      400 {object} response.ErrorResponse "Invalid ID"
 // @Failure      404 {object} response.ErrorResponse "Book not found"
+// @Failure      401 {object} response.ErrorResponse "Missing or invalid access token"
+// @Failure      403 {object} response.ErrorResponse "Not an admin"
 // @Failure      500 {object} response.ErrorResponse "Internal server error"
 // @Router       /books/{id}/toggle-active [patch]
+// @Security     BearerAuth
 func (h *BookHandler) ToggleActive(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {

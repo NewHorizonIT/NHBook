@@ -30,6 +30,8 @@ make migrate-create module=order name=add_x   # new migration in that module
 make migrate-status
 make migrate-down                             # rolls back exactly one migration
 make sqlc-gen module=order                    # after editing query.sql or migrations
+make create-admin email=a@b.co username=admin # asks for the password; signup only creates CUSTOMER
+make seed                                     # sample books, safe to run again
 make swagger-gen                              # after changing routes, DTOs or handler annotations
 ```
 
@@ -43,7 +45,7 @@ TEST_DATABASE_URL="postgres://root:root@localhost:5433/nhbook_test?sslmode=disab
 
 Pass `GOOSE_DBSTRING` as a make argument, as above. Set before `make`, it is overridden by `.env` and the migration runs on the dev database.
 
-`goose`, `sqlc`, `swag` (v1.16.6), `air` and `golangci-lint` are separate installs. The `lint`, `tidy`, `seed` and `seed-build` Makefile targets do not work: the first two have no recipe and `cmd/seeding` does not exist.
+`goose`, `sqlc`, `swag` (v1.16.6), `air` and `golangci-lint` are separate installs. The `lint` and `tidy` Makefile targets do nothing: they have no recipe.
 
 ### Frontend (`nhbook-fe/`)
 
@@ -67,7 +69,7 @@ Each module in `internal/modules/{auth,book,cart,order,payment}` has the same la
 
 Adding an operation therefore touches the query file, sqlc output, the domain interface, repository, use case, handler, router and `module.go`.
 
-**Module boundaries.** Modules do not import each other. A module that needs another declares a port interface next to its use case (`CartPort` in `order/application/usecase/create_order_from_cart.go`, `PaymentGateway` in `payment/application/usecase/process_payment.go`). None of these ports is implemented: `order/module.go` and `payment/module.go` pass `nil`, so creating an order, creating a payment and processing a payment cannot work yet.
+**Module boundaries.** Modules do not import each other. A module that needs another declares a port interface next to its use case (`CartPort` in `order/application/usecase/create_order_from_cart.go`, `PaymentGateway` in `payment/application/usecase/process_payment.go`). None of these ports is implemented: `order/module.go` and `payment/module.go` pass `nil`, so creating an order, creating a payment and processing a payment return 501 until the port is passed in.
 
 **Migrations** live per module, but `make migrate-*` copies them all into `bin/migrations` and runs them as one timestamp-ordered sequence with one version table. Foreign keys cross modules (carts → users/books, orders → users, payments → orders), so timestamps must respect that order. Each module's sqlc sees only its own migrations as schema, so queries cannot join another module's tables.
 
@@ -75,9 +77,9 @@ Adding an operation therefore touches the query file, sqlc output, the domain in
 
 **Startup and shutdown.** A config, logger, database or Redis failure exits with code 1. On SIGINT/SIGTERM, `serve` waits up to 10 seconds for in-flight requests before the database and Redis close; a second signal force quits. Keep server code in `main.go`: the Makefile and `.air.toml` build that single file.
 
-**Auth.** `middlewares.AuthMiddleware` sets `user_id` and `user_role`, but it is not attached to any route. Cart handlers, order creation and order listing read `user_id` from the context, so they always return 401; everything else, including book writes, is public.
+**Auth.** `main.go` builds `middlewares.RequireAuth` and passes it to each module's `RegisterRoutes`; the module's router decides which routes use it. Cart, order and payment routes need a logged-in user, book writes also need `RequireRole(middlewares.RoleAdmin)`, and everything else is public. Handlers read the user with `middlewares.UserID(c)`. `TestRouteAccess` in `cmd/api` checks every registered route, so a new public route must be added to its list. The role comes from the access token, so a role change takes effect only when the token expires.
 
-**Errors are handled in two ways.** `auth` and `book` handlers have a local `handleError` that switches on domain sentinels and uses `pkg/response`; a new sentinel needs a case there or it becomes a 500. `cart`, `order` and `payment` use `middlewares.HandleError`, which only recognises `*errs.DomainError`; their plain sentinel errors (such as `ErrOrderNotFound`) currently become 500s.
+**Errors are handled in two ways.** `auth` and `book` handlers have a local `handleError` that switches on domain sentinels and uses `pkg/response`; a new sentinel needs a case there or it becomes a 500. `cart`, `order` and `payment` use `middlewares.HandleError`, which only recognises `*errs.DomainError`. The `cart` and `order` handlers have a `handleError` that converts their sentinels first; in `payment` plain sentinel errors (such as `ErrPaymentNotFound`) currently become 500s.
 
 **Logging.** Use `logger.FromContext(ctx)` in handlers and use cases to get the request-scoped zap logger set by `RequestLogger`.
 
