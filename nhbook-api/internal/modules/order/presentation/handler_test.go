@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -60,7 +61,7 @@ func call(t *testing.T, router http.Handler, method, orderID string, userID uuid
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := httptest.NewRequest(method, "/orders/"+orderID, nil)
+	req := httptest.NewRequest(method, strings.TrimSuffix("/orders/"+orderID, "/"), nil)
 	req.Header.Set("Authorization", "Bearer "+token)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
@@ -110,5 +111,12 @@ func TestOrderErrors(t *testing.T) {
 		if rec := call(t, router, method, "abc", order.UserID); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s malformed ID = %d, want 400", method, rec.Code)
 		}
+	}
+}
+
+func TestCreateOrderWithoutCartPort(t *testing.T) {
+	router, order := newRouter(domain.OrderStatusPending)
+	if rec := call(t, router, http.MethodPost, "", order.UserID); rec.Code != http.StatusNotImplemented {
+		t.Errorf("create = %d, want 501: %s", rec.Code, rec.Body)
 	}
 }

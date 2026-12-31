@@ -5,6 +5,7 @@ import (
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/payment/application"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/payment/domain"
+	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -33,6 +34,10 @@ func (uc *CreatePaymentUsecase) Execute(
 	ctx context.Context,
 	dto *application.CreatePaymentDTO,
 ) (*application.CreatePaymentResponseDTO, error) {
+	if uc.orderPort == nil {
+		return nil, errs.NotImplemented()
+	}
+
 	// Check idempotency
 	existingPayment, err := uc.paymentRepo.GetPaymentByIdempotencyKey(ctx, dto.IdempotencyKey)
 	if err == nil && existingPayment != nil {

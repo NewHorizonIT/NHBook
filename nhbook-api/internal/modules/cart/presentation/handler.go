@@ -1,10 +1,12 @@
 package presentation
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/application"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/application/usecase"
+	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/domain"
 	"github.com/NewHorizonIT/nhbook-api/internal/shared/middlewares"
 	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/gin-gonic/gin"
@@ -53,7 +55,7 @@ func (h *CartHandler) GetCart(c *gin.Context) {
 	ctx := c.Request.Context()
 	result, err := h.getCartUsecase.Execute(ctx, userID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -103,7 +105,7 @@ func (h *CartHandler) AddToCart(c *gin.Context) {
 	ctx := c.Request.Context()
 	result, err := h.addToCartUsecase.Execute(ctx, userID, &req)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -143,7 +145,7 @@ func (h *CartHandler) RemoveFromCart(c *gin.Context) {
 	ctx := c.Request.Context()
 	err = h.removeFromCartUsecase.Execute(ctx, userID, parsedBookID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -190,7 +192,7 @@ func (h *CartHandler) UpdateCartItem(c *gin.Context) {
 	ctx := c.Request.Context()
 	result, err := h.updateCartItemUsecase.Execute(ctx, userID, &req)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -215,9 +217,20 @@ func (h *CartHandler) ClearCart(c *gin.Context) {
 	ctx := c.Request.Context()
 	err := h.clearCartUsecase.Execute(ctx, userID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
 	c.JSON(http.StatusNoContent, nil)
+}
+
+// handleError maps the module's domain errors to HTTP responses.
+func (h *CartHandler) handleError(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, domain.ErrCartNotFound), errors.Is(err, domain.ErrItemNotFound):
+		err = errs.NewDomainError(errs.CodeNotFound, "Item not found in cart", http.StatusNotFound)
+	case errors.Is(err, domain.ErrInvalidQuantity):
+		err = errs.NewDomainError(errs.CodeInvalidInput, err.Error(), http.StatusBadRequest)
+	}
+	middlewares.HandleError(c, err)
 }

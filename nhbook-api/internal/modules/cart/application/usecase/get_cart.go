@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/application"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/cart/domain"
@@ -25,6 +26,10 @@ func (uc *GetCartUsecase) Execute(ctx context.Context, userID string) (*applicat
 	}
 
 	cart, err := uc.repo.GetCart(ctx, parsedUserID)
+	if errors.Is(err, domain.ErrCartNotFound) {
+		// The cart is only created when the first item is added.
+		return &application.CartDTO{UserID: userID, Items: []application.CartItemDTO{}}, nil
+	}
 	if err != nil {
 		return nil, err
 	}

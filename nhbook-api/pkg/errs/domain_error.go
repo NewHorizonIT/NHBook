@@ -1,5 +1,7 @@
 package errs
 
+import "net/http"
+
 type ErrorCode string
 
 const (
@@ -11,6 +13,7 @@ const (
 	CodeInternalServer    ErrorCode = "INTERNAL_SERVER_ERROR"
 	CodeNotFound          ErrorCode = "NOT_FOUND"
 	CodeConflict          ErrorCode = "CONFLICT"
+	CodeNotImplemented    ErrorCode = "NOT_IMPLEMENTED"
 	CodeTooManyRequests   ErrorCode = "TOO_MANY_REQUESTS"
 	CodeInvalidPassword   ErrorCode = "INVALID_PASSWORD"
 	CodeEmailAlreadyExists ErrorCode = "EMAIL_ALREADY_EXISTS"
@@ -46,6 +49,11 @@ func NewDomainError(code ErrorCode, message string, statusCode int) *DomainError
 		Severity:   SeverityError,
 		Details:    make(map[string]any),
 	}
+}
+
+// NotImplemented reports an operation that needs a module which is not connected yet.
+func NotImplemented() *DomainError {
+	return NewDomainError(CodeNotImplemented, "This feature is not available yet", http.StatusNotImplemented)
 }
 
 // WithDetail adds detail information

@@ -67,7 +67,7 @@ Each module in `internal/modules/{auth,book,cart,order,payment}` has the same la
 
 Adding an operation therefore touches the query file, sqlc output, the domain interface, repository, use case, handler, router and `module.go`.
 
-**Module boundaries.** Modules do not import each other. A module that needs another declares a port interface next to its use case (`CartPort` in `order/application/usecase/create_order_from_cart.go`, `PaymentGateway` in `payment/application/usecase/process_payment.go`). None of these ports is implemented: `order/module.go` and `payment/module.go` pass `nil`, so creating an order, creating a payment and processing a payment cannot work yet.
+**Module boundaries.** Modules do not import each other. A module that needs another declares a port interface next to its use case (`CartPort` in `order/application/usecase/create_order_from_cart.go`, `PaymentGateway` in `payment/application/usecase/process_payment.go`). None of these ports is implemented: `order/module.go` and `payment/module.go` pass `nil`, so creating an order, creating a payment and processing a payment return 501 until the port is passed in.
 
 **Migrations** live per module, but `make migrate-*` copies them all into `bin/migrations` and runs them as one timestamp-ordered sequence with one version table. Foreign keys cross modules (carts → users/books, orders → users, payments → orders), so timestamps must respect that order. Each module's sqlc sees only its own migrations as schema, so queries cannot join another module's tables.
 
@@ -77,7 +77,7 @@ Adding an operation therefore touches the query file, sqlc output, the domain in
 
 **Auth.** `main.go` builds `middlewares.RequireAuth` and passes it to each module's `RegisterRoutes`; the module's router decides which routes use it. Cart, order and payment routes need a logged-in user, book writes also need `RequireRole(middlewares.RoleAdmin)`, and everything else is public. Handlers read the user with `middlewares.UserID(c)`. `TestRouteAccess` in `cmd/api` checks every registered route, so a new public route must be added to its list. The role comes from the access token, so a role change takes effect only when the token expires.
 
-**Errors are handled in two ways.** `auth` and `book` handlers have a local `handleError` that switches on domain sentinels and uses `pkg/response`; a new sentinel needs a case there or it becomes a 500. `cart`, `order` and `payment` use `middlewares.HandleError`, which only recognises `*errs.DomainError`. The `order` handler has a `handleError` that converts its sentinels first; in `cart` and `payment` plain sentinel errors (such as `ErrCartNotFound`) currently become 500s.
+**Errors are handled in two ways.** `auth` and `book` handlers have a local `handleError` that switches on domain sentinels and uses `pkg/response`; a new sentinel needs a case there or it becomes a 500. `cart`, `order` and `payment` use `middlewares.HandleError`, which only recognises `*errs.DomainError`. The `cart` and `order` handlers have a `handleError` that converts their sentinels first; in `payment` plain sentinel errors (such as `ErrPaymentNotFound`) currently become 500s.
 
 **Logging.** Use `logger.FromContext(ctx)` in handlers and use cases to get the request-scoped zap logger set by `RequestLogger`.
 

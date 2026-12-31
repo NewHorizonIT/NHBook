@@ -5,6 +5,7 @@ import (
 
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/order/application"
 	"github.com/NewHorizonIT/nhbook-api/internal/modules/order/domain"
+	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -40,6 +41,10 @@ func (uc *CreateOrderFromCartUsecase) Execute(
 	ctx context.Context,
 	userID string,
 ) (*application.CreateOrderResponseDTO, error) {
+	if uc.cartPort == nil {
+		return nil, errs.NotImplemented()
+	}
+
 	parsedUserID, err := uuid.Parse(userID)
 	if err != nil {
 		return nil, err
