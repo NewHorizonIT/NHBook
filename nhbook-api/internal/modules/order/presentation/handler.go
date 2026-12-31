@@ -1,14 +1,20 @@
 package presentation
 
 import (
+	"errors"
 	"net/http"
 
 	_ "github.com/NewHorizonIT/nhbook-api/internal/modules/order/application"
 	usecase "github.com/NewHorizonIT/nhbook-api/internal/modules/order/application/usecase"
+	"github.com/NewHorizonIT/nhbook-api/internal/modules/order/domain"
 	"github.com/NewHorizonIT/nhbook-api/internal/shared/middlewares"
+	"github.com/NewHorizonIT/nhbook-api/pkg/errs"
 	"github.com/gin-gonic/gin"
 	validatorpkg "github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 )
+
+var errInvalidOrderID = errs.NewDomainError(errs.CodeInvalidInput, "Invalid order ID format", http.StatusBadRequest)
 
 type OrderHandler struct {
 	createOrderUsecase *usecase.CreateOrderFromCartUsecase
@@ -48,7 +54,7 @@ func (h *OrderHandler) CreateOrderFromCart(c *gin.Context) {
 	ctx := c.Request.Context()
 	result, err := h.createOrderUsecase.Execute(ctx, userID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -69,12 +75,16 @@ func (h *OrderHandler) CreateOrderFromCart(c *gin.Context) {
 // @Router       /orders/{order_id} [get]
 // @Security     BearerAuth
 func (h *OrderHandler) GetOrder(c *gin.Context) {
-	orderID := c.Param("order_id")
+	orderID, err := uuid.Parse(c.Param("order_id"))
+	if err != nil {
+		h.handleError(c, errInvalidOrderID)
+		return
+	}
 
 	ctx := c.Request.Context()
-	result, err := h.getOrderUsecase.Execute(ctx, orderID)
+	result, err := h.getOrderUsecase.Execute(ctx, middlewares.UserID(c), orderID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -109,7 +119,7 @@ func (h *OrderHandler) ListOrders(c *gin.Context) {
 	ctx := c.Request.Context()
 	result, err := h.listOrdersUsecase.Execute(ctx, userID, page, limit)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
@@ -130,14 +140,31 @@ func (h *OrderHandler) ListOrders(c *gin.Context) {
 // @Router       /orders/{order_id} [delete]
 // @Security     BearerAuth
 func (h *OrderHandler) CancelOrder(c *gin.Context) {
-	orderID := c.Param("order_id")
+	orderID, err := uuid.Parse(c.Param("order_id"))
+	if err != nil {
+		h.handleError(c, errInvalidOrderID)
+		return
+	}
 
 	ctx := c.Request.Context()
-	err := h.cancelOrderUsecase.Execute(ctx, orderID)
+	err = h.cancelOrderUsecase.Execute(ctx, middlewares.UserID(c), orderID)
 	if err != nil {
-		middlewares.HandleError(c, err)
+		h.handleError(c, err)
 		return
 	}
 
 	c.JSON(http.StatusNoContent, nil)
+}
+
+// handleError maps the module's domain errors to HTTP responses.
+func (h *OrderHandler) handleError(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, domain.ErrOrderNotFound):
+		err = errs.NewDomainError(errs.CodeNotFound, "Order not found", http.StatusNotFound)
+	case errors.Is(err, domain.ErrCannotCancelShipped):
+		err = errs.NewDomainError(errs.CodeConflict, err.Error(), http.StatusConflict)
+	case errors.Is(err, domain.ErrOrderEmpty):
+		err = errs.NewDomainError(errs.CodeInvalidInput, err.Error(), http.StatusBadRequest)
+	}
+	middlewares.HandleError(c, err)
 }

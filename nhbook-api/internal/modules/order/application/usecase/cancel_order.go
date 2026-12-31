@@ -17,14 +17,9 @@ func NewCancelOrderUsecase(repo domain.IOrderRepository) *CancelOrderUsecase {
 	}
 }
 
-func (uc *CancelOrderUsecase) Execute(ctx context.Context, orderID string) error {
-	parsedOrderID, err := uuid.Parse(orderID)
-	if err != nil {
-		return err
-	}
-
+func (uc *CancelOrderUsecase) Execute(ctx context.Context, userID string, orderID uuid.UUID) error {
 	// Get order
-	order, err := uc.repo.GetOrderByID(ctx, parsedOrderID)
+	order, err := getOwnOrder(ctx, uc.repo, userID, orderID)
 	if err != nil {
 		return err
 	}
@@ -36,5 +31,5 @@ func (uc *CancelOrderUsecase) Execute(ctx context.Context, orderID string) error
 	}
 
 	// Update status in repository
-	return uc.repo.UpdateOrderStatus(ctx, parsedOrderID, order.Status)
+	return uc.repo.UpdateOrderStatus(ctx, orderID, order.Status)
 }

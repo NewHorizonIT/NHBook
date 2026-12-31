@@ -18,18 +18,31 @@ func NewGetOrderUsecase(repo domain.IOrderRepository) *GetOrderUsecase {
 	}
 }
 
-func (uc *GetOrderUsecase) Execute(ctx context.Context, orderID string) (*application.OrderDTO, error) {
-	parsedOrderID, err := uuid.Parse(orderID)
-	if err != nil {
-		return nil, err
-	}
-
-	order, err := uc.repo.GetOrderByID(ctx, parsedOrderID)
+func (uc *GetOrderUsecase) Execute(ctx context.Context, userID string, orderID uuid.UUID) (*application.OrderDTO, error) {
+	order, err := getOwnOrder(ctx, uc.repo, userID, orderID)
 	if err != nil {
 		return nil, err
 	}
 
 	return mapOrderToDTO(order), nil
+}
+
+// getOwnOrder returns the order if it belongs to the user. Another user's order gives
+// ErrOrderNotFound, the same as a missing one, so callers cannot tell that it exists.
+func getOwnOrder(ctx context.Context, repo domain.IOrderRepository, userID string, orderID uuid.UUID) (*domain.Order, error) {
+	parsedUserID, err := uuid.Parse(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	order, err := repo.GetOrderByID(ctx, orderID)
+	if err != nil {
+		return nil, err
+	}
+	if order.UserID != parsedUserID {
+		return nil, domain.ErrOrderNotFound
+	}
+	return order, nil
 }
 
 func mapOrderToDTO(order *domain.Order) *application.OrderDTO {
